@@ -175,12 +175,9 @@ function App() {
 
   // --- Effects ---
   useEffect(() => {
-    // Check for stored API Key first
     // The public demo build can supply a demo key and user so visitors
     // don't need their own store account
-    const storedApiKey =
-      localStorage.getItem("tapiroDemoApiKey") ||
-      import.meta.env.VITE_DEMO_API_KEY;
+    const storedApiKey = import.meta.env.VITE_DEMO_API_KEY;
     if (storedApiKey) {
       setApiKey(storedApiKey);
       // Then check for stored Email
@@ -303,7 +300,8 @@ function App() {
   const handleApiKeySubmit = (key: string) => {
     setApiKey(key);
     setIsApiKeyModalOpen(false);
-    localStorage.setItem("tapiroDemoApiKey", key);
+    // The key stays in memory only. Storing it in localStorage would leave
+    // a store's secret readable by any script on this origin.
     // After setting API key, check if we need to ask for email
     if (!userEmail) {
       const storedEmail = localStorage.getItem("tapiroDemoUserEmail");
@@ -548,7 +546,6 @@ function App() {
         // If unauthorized, prompt for API key again
         if (response.status === 401) {
           setApiError(`API Error: ${errorMessage}. Please check your API Key.`);
-          localStorage.removeItem("tapiroDemoApiKey"); // Clear potentially invalid key
           setApiKey(null);
           setIsApiKeyModalOpen(true);
         } else {

@@ -36,7 +36,7 @@ export function ApiKeyModal({
         </h2>
         <p className="mb-6 text-sm text-stone-600">
           Paste an API key from the store dashboard in Tapiro. It is kept in
-          this browser only.
+          memory and forgotten when you close the tab.
         </p>
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
