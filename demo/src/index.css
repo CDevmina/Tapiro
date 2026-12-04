@@ -1,1 +1,27 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --color-forest: #1f4d3a;
+  --color-tapiro: #3046f2;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-tapiro);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

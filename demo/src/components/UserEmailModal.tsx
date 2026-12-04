@@ -24,21 +24,20 @@ export function UserEmailModal({ isOpen, onSubmit }: UserEmailModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800">
-        <h2 className="mb-4 text-xl font-semibold text-gray-900 dark:text-white">
-          Enter Your Email for Personalization
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 px-4 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl">
+        <h2 className="mb-3 font-serif text-3xl leading-tight text-stone-900">
+          Who is shopping?
         </h2>
-        <p className="mb-6 text-sm text-gray-600 dark:text-gray-400">
-          Provide your email to receive personalized product recommendations
-          based on your interactions. This email is used to identify you in the
-          Tapiro system.
+        <p className="mb-6 text-sm text-stone-600">
+          Enter the email of a Tapiro shopper. The shop sends their clicks and
+          purchases to Tapiro and asks for their preferences back.
         </p>
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
             <label
               htmlFor="emailInput"
-              className="mb-2 block text-sm font-medium text-gray-900 dark:text-white"
+              className="mb-2 block text-sm font-medium text-stone-900"
             >
               Email Address
             </label>
@@ -47,19 +46,19 @@ export function UserEmailModal({ isOpen, onSubmit }: UserEmailModalProps) {
               id="emailInput"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500 dark:focus:ring-blue-500"
+              className="block w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 outline-none focus:border-stone-500 focus:bg-white"
               placeholder="you@example.com"
               required
             />
             {error && (
-              <p className="mt-2 text-xs text-red-600 dark:text-red-400">
+              <p className="mt-2 text-xs text-orange-700">
                 {error}
               </p>
             )}
           </div>
           <button
             type="submit"
-            className="w-full rounded-lg bg-blue-700 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+            className="w-full rounded-full bg-forest px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-forest/90"
           >
             Continue
           </button>

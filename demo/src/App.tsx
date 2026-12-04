@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from "react"; // Added useMemo
+import { useState, useEffect, useMemo } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { UserEmailModal } from "./components/UserEmailModal";
 import { ApiKeyModal } from "./components/ApiKeyModal"; // Import ApiKeyModal
 import { SearchBar } from "./components/SearchBar";
@@ -154,6 +155,17 @@ function App() {
   const [isLoadingPrefs, setIsLoadingPrefs] = useState<boolean>(false);
   const [isSimulatingData, setIsSimulatingData] = useState<boolean>(false); // --- NEW: Loading state for simulation ---
   const [apiError, setApiError] = useState<string | null>(null);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [log, setLog] = useState<
+    { id: number; method: string; path: string; status: number }[]
+  >([]);
+  const pushLog = (method: string, path: string, status: number) =>
+    setLog((l) =>
+      [{ id: Date.now() + Math.random(), method, path, status }, ...l].slice(
+        0,
+        12
+      )
+    );
   const [apiSuccessMessage, setApiSuccessMessage] = useState<string | null>(
     null
   );
@@ -526,6 +538,7 @@ function App() {
       });
 
       const responseData = await response.json().catch(() => null);
+      pushLog(method, endpoint.replace(/\/users\/[^/]+/, "/users/…"), response.status);
 
       if (!response.ok) {
         const errorMessage =
@@ -758,271 +771,302 @@ function App() {
   }, [preferences, displayedProducts]); // Recalculate when preferences or displayed products change
 
   // Helper to display API Key (show prefix only for brevity/security)
-  const displayApiKey = apiKey ? `${apiKey.substring(0, 8)}...` : "Not Set";
+  const displayApiKey = apiKey ? `${apiKey.substring(0, 8)}…` : "Not set";
+  const personalised = !!preferences && preferences.length > 0;
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
-      {/* Render Modals */}
+    <div className="min-h-screen bg-white text-stone-900">
       <ApiKeyModal
         isOpen={isApiKeyModalOpen}
         onSubmit={handleApiKeySubmit}
         currentApiKey={apiKey}
       />
       <UserEmailModal
-        isOpen={isEmailModalOpen && !isApiKeyModalOpen} // Only open if API key modal is closed
+        isOpen={isEmailModalOpen && !isApiKeyModalOpen}
         onSubmit={handleEmailSubmit}
       />
 
-      {/* Header Area */}
-      <header className="bg-white py-4 shadow-md dark:bg-gray-800">
-        <div className="container mx-auto flex flex-col items-center justify-between px-4 md:flex-row">
-          <h1 className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-            Tapiro Demo Store
-          </h1>
-          <div className="mt-2 flex items-center space-x-4 md:mt-0">
-            <span className="text-sm text-gray-600 dark:text-gray-300">
-              User: {userEmail || "Not Set"}
-            </span>
-            <span className="text-sm text-gray-600 dark:text-gray-300">
-              API Key: {displayApiKey}
-            </span>
-            <button
-              onClick={() => setIsApiKeyModalOpen(true)}
-              className="rounded bg-gray-200 px-2 py-1 text-xs text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-            >
-              Set Key
-            </button>
-            <button
-              onClick={() => setIsEmailModalOpen(true)}
-              className="rounded bg-gray-200 px-2 py-1 text-xs text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-            >
-              Set User
-            </button>
+      {/* Strip that explains what this site is */}
+      <div className="bg-tapiro px-4 py-2 text-center text-[13px] text-white">
+        A pretend shop wired to the Tapiro API.{" "}
+        {userEmail ? (
+          <>
+            Shopping as <span className="font-semibold">{userEmail}</span>.
+          </>
+        ) : (
+          "Pick a shopper to personalise it."
+        )}{" "}
+        <button
+          onClick={() => setPanelOpen(true)}
+          className="underline underline-offset-2 hover:no-underline"
+        >
+          See what Tapiro sent back
+        </button>
+      </div>
+
+      <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur-lg">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
+          <a href="/" className="font-serif text-3xl leading-none text-forest">
+            Mercato
+          </a>
+          <div className="hidden flex-1 md:block">
+            <SearchBar onSearch={handleSearch} initialQuery={searchQuery} />
           </div>
+          <button
+            onClick={() => setPanelOpen(true)}
+            className="ml-auto flex items-center gap-2 rounded-full border border-stone-300 px-4 py-2 text-sm font-medium transition hover:border-stone-900 md:ml-0"
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                preferences && preferences.length > 0
+                  ? "bg-emerald-500"
+                  : apiError
+                  ? "bg-orange-500"
+                  : "bg-stone-300"
+              }`}
+            />
+            Tapiro panel
+          </button>
+        </div>
+        <div className="px-4 pb-3 md:hidden">
+          <SearchBar onSearch={handleSearch} initialQuery={searchQuery} />
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="container mx-auto p-4">
-        {/* API Messages */}
-        {apiError && (
-          <div
-            className="mb-4 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-800 dark:bg-gray-800 dark:text-red-400"
-            role="alert"
-          >
-            <span className="font-medium">Error:</span> {apiError}
+      <main className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
+        <section className="flex flex-col gap-6 py-10 md:flex-row md:items-end md:justify-between">
+          <div>
+            <motion.h1
+              key={personalised ? "p" : "n"}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="font-serif text-5xl leading-[1.05] sm:text-6xl"
+            >
+              {searchQuery
+                ? `Results for “${searchQuery}”`
+                : personalised
+                ? "Sorted for you"
+                : "Everything in stock"}
+            </motion.h1>
+            <p className="mt-3 max-w-lg text-stone-600">
+              {personalised
+                ? "The order below comes from this shopper's Tapiro profile. Things they like float to the top."
+                : "No profile yet, so this is the shop's default order. Buy a few things or run the simulation to give Tapiro something to learn from."}
+            </p>
           </div>
-        )}
-        {apiSuccessMessage && (
-          <div
-            className="mb-4 rounded-lg border border-green-300 bg-green-50 p-4 text-sm text-green-800 dark:border-green-800 dark:bg-gray-800 dark:text-green-400"
-            role="alert"
-          >
-            <span className="font-medium">Success:</span> {apiSuccessMessage}
-          </div>
-        )}
-
-        {/* --- NEW: Simulate Data Button --- */}
-        <div className="my-4 text-center">
           <button
             onClick={handleSimulateBulkData}
             disabled={isSimulatingData || !userEmail || !apiKey}
-            className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600 dark:focus:ring-blue-800"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-semibold text-white transition hover:bg-forest/90 disabled:opacity-50"
           >
-            {isSimulatingData ? (
-              <>
-                <svg
-                  aria-hidden="true"
-                  role="status"
-                  className="mr-2 inline h-4 w-4 animate-spin text-white"
-                  viewBox="0 0 100 101"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                    fill="#E5E7EB"
-                  />
-                  <path
-                    d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0492C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                    fill="currentColor"
-                  />
-                </svg>
-                Simulating Data...
-              </>
-            ) : (
-              "Simulate Bulk Purchase Data (6 Months)"
+            {isSimulatingData && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
             )}
+            {isSimulatingData
+              ? "Sending six months of orders..."
+              : "Simulate six months of shopping"}
           </button>
-        </div>
-        {/* --- END NEW: Simulate Data Button --- */}
+        </section>
 
-        <SearchBar onSearch={handleSearch} initialQuery={searchQuery} />
+        <AnimatePresence>
+          {(apiError || apiSuccessMessage) && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              role="status"
+              className={`mb-6 rounded-2xl px-4 py-3 text-sm ${
+                apiError
+                  ? "bg-orange-50 text-orange-900"
+                  : "bg-emerald-50 text-emerald-900"
+              }`}
+            >
+              {apiError || apiSuccessMessage}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {isLoadingPrefs && !preferences && (
-          <div className="my-8 flex justify-center">
-            <svg
-              aria-hidden="true"
-              className="mr-2 h-8 w-8 animate-spin fill-blue-600 text-gray-200 dark:text-gray-600"
-              viewBox="0 0 100 101"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                fill="#E5E7EB"
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div
+                key={i}
+                className="aspect-[3/4] animate-pulse rounded-2xl bg-stone-100"
               />
-              <path
-                d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0492C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                fill="currentColor"
-              />
-            </svg>
+            ))}
           </div>
         )}
 
-        {/* User Info & Preferences Display Area */}
-        {(userEmail || apiKey) && (
-          <div className="mb-6 rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  Demo Store
-                </h2>
-                {userEmail && (
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    User: {userEmail}
-                  </p>
-                )}
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  API Key:{" "}
-                  <span className="font-mono text-xs">{displayApiKey}</span>
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setIsApiKeyModalOpen(true)}
-                  className="rounded-md bg-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
-                >
-                  {apiKey ? "Change API Key" : "Set API Key"}
-                </button>
-                <button
-                  onClick={() => {
-                    setUserEmail(null);
-                    localStorage.removeItem("tapiroDemoUserEmail");
-                    setIsEmailModalOpen(true);
-                  }}
-                  className="rounded-md bg-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
-                >
-                  {userEmail ? "Change User" : "Set User"}
-                </button>
-              </div>
-            </div>
-            {apiError && (
-              <div className="mt-4 rounded-md bg-red-100 p-3 text-sm text-red-700 dark:bg-red-900 dark:text-red-200">
-                <strong>Error:</strong> {apiError}
-              </div>
-            )}
-            {apiSuccessMessage && (
-              <div className="mt-4 rounded-md bg-green-100 p-3 text-sm text-green-700 dark:bg-green-900 dark:text-green-200">
-                <strong>Success:</strong> {apiSuccessMessage}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Preferences Display - only if preferences exist */}
-        {preferences && preferences.length > 0 && (
-          <div className="mb-6 rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-            <h3 className="mb-3 text-lg font-semibold text-gray-800 dark:text-white">
-              Your Inferred Preferences
-            </h3>
-            <ul className="space-y-2">
-              {preferences
-                .filter((p) => p.score > 0.1) // Only show relevant preferences
-                .sort((a, b) => b.score - a.score) // Sort by score desc
-                .slice(0, 10) // Show top 10
-                .map((pref) => {
-                  const categoryName =
-                    categoryNameMap[pref.category] || pref.category;
-                  return (
-                    <li
-                      key={pref.category}
-                      className="rounded-md border border-gray-200 p-3 dark:border-gray-700"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-medium text-gray-700 dark:text-gray-300">
-                          {categoryName}
-                        </span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                            pref.score > 0.65
-                              ? "bg-green-100 text-green-700 dark:bg-green-700 dark:text-green-100"
-                              : pref.score > 0.35
-                              ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-600 dark:text-yellow-100"
-                              : "bg-red-100 text-red-700 dark:bg-red-700 dark:text-red-100"
-                          }`}
-                        >
-                          Score: {(pref.score * 100).toFixed(0)}%
-                        </span>
-                      </div>
-                      {pref.attributes &&
-                        Object.keys(pref.attributes).length > 0 && (
-                          <div className="mt-2">
-                            <p className="text-xs font-semibold text-gray-600 dark:text-gray-400">
-                              Attribute Preferences:
-                            </p>
-                            <ul className="ml-4 list-disc space-y-1 text-xs text-gray-500 dark:text-gray-400">
-                              {Object.entries(pref.attributes).map(
-                                ([attrKey, attrValueObj]) => (
-                                  <li key={attrKey}>
-                                    {attrKey}:{" "}
-                                    {Object.entries(attrValueObj)
-                                      .map(
-                                        ([val, score]) =>
-                                          `${val} (${(score * 100).toFixed(
-                                            0
-                                          )}%)`
-                                      )
-                                      .join(", ")}
-                                  </li>
-                                )
-                              )}
-                            </ul>
-                          </div>
-                        )}
-                    </li>
-                  );
-                })}
-            </ul>
-          </div>
-        )}
-
-        {/* Product List Area */}
-        <div className="mt-6 rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-          <h2 className="mb-4 text-xl font-semibold text-gray-900 dark:text-white">
-            {searchQuery ? `Search Results for "${searchQuery}"` : "Products"}
-            {isLoadingPrefs &&
-              apiKey &&
-              userEmail && ( // Only show loading if API key and email are set
-                <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">
-                  (Loading preferences...)
-                </span>
-              )}
-          </h2>
-          <SearchBar onSearch={handleSearch} initialQuery={searchQuery} />
-          <ProductList
-            products={displayedProducts}
-            onProductClick={handleProductClick}
-            onPurchaseClick={handlePurchaseClick}
-            recommendationLevels={recommendedProductIds} // Pass the map here
-            categoryNameMap={categoryNameMap}
-          />
-        </div>
+        <ProductList
+          products={displayedProducts}
+          onProductClick={handleProductClick}
+          onPurchaseClick={handlePurchaseClick}
+          recommendationLevels={recommendedProductIds}
+          categoryNameMap={categoryNameMap}
+        />
       </main>
 
-      <footer className="mt-8 bg-gray-200 p-4 text-center text-sm text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-        Tapiro Demo Store - {new Date().getFullYear()}
+      <footer className="border-t border-stone-200 py-8 text-center text-sm text-stone-500">
+        Mercato is not a real shop. It exists to show the Tapiro API at work.
       </footer>
+
+      {/* Tapiro side panel */}
+      <AnimatePresence>
+        {panelOpen && (
+          <>
+            <motion.div
+              className="fixed inset-0 z-40 bg-stone-900/30 backdrop-blur-[2px]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setPanelOpen(false)}
+            />
+            <motion.aside
+              role="dialog"
+              aria-label="Tapiro panel"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 320, damping: 36 }}
+              className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col overflow-y-auto bg-white shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4">
+                <p className="font-semibold">What Tapiro knows</p>
+                <button
+                  onClick={() => setPanelOpen(false)}
+                  className="rounded-full px-3 py-1 text-sm text-stone-500 hover:bg-stone-100"
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="space-y-6 px-6 py-6">
+                <div className="rounded-2xl bg-stone-50 p-4 text-sm">
+                  <div className="flex justify-between gap-4">
+                    <span className="text-stone-500">Shopper</span>
+                    <span className="truncate font-medium">
+                      {userEmail || "Not set"}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex justify-between gap-4">
+                    <span className="text-stone-500">API key</span>
+                    <span className="font-mono text-xs">{displayApiKey}</span>
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    <button
+                      onClick={() => setIsApiKeyModalOpen(true)}
+                      className="rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium hover:border-stone-900"
+                    >
+                      {apiKey ? "Change key" : "Set key"}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setUserEmail(null);
+                        localStorage.removeItem("tapiroDemoUserEmail");
+                        setIsEmailModalOpen(true);
+                        setPanelOpen(false);
+                      }}
+                      className="rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium hover:border-stone-900"
+                    >
+                      {userEmail ? "Change shopper" : "Set shopper"}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-3 text-sm font-semibold">
+                    Preferences returned by GET /preferences
+                  </p>
+                  {preferences && preferences.length > 0 ? (
+                    <ul className="space-y-3">
+                      {preferences
+                        .filter((p) => p.score > 0.1)
+                        .sort((a, b) => b.score - a.score)
+                        .slice(0, 8)
+                        .map((pref, i) => (
+                          <li key={pref.category}>
+                            <div className="mb-1 flex justify-between text-sm">
+                              <span>
+                                {categoryNameMap[pref.category] ||
+                                  pref.category}
+                              </span>
+                              <span className="tabular-nums text-stone-500">
+                                {(pref.score * 100).toFixed(0)}%
+                              </span>
+                            </div>
+                            <div className="h-1.5 rounded-full bg-stone-100">
+                              <motion.div
+                                className="h-full rounded-full bg-tapiro"
+                                initial={{ width: 0 }}
+                                animate={{ width: `${pref.score * 100}%` }}
+                                transition={{
+                                  delay: i * 0.05,
+                                  type: "spring",
+                                  stiffness: 140,
+                                  damping: 22,
+                                }}
+                              />
+                            </div>
+                          </li>
+                        ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-stone-500">
+                      Nothing yet. Either this shopper has no history, or they
+                      haven't allowed this store to read it.
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <p className="mb-3 text-sm font-semibold">Calls this session</p>
+                  {log.length === 0 ? (
+                    <p className="text-sm text-stone-500">
+                      Every request the shop makes to Tapiro shows up here.
+                    </p>
+                  ) : (
+                    <ul className="space-y-1.5 font-mono text-xs">
+                      <AnimatePresence initial={false}>
+                        {log.map((l) => (
+                          <motion.li
+                            key={l.id}
+                            layout
+                            initial={{ opacity: 0, x: 16 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            className="flex items-center gap-2 rounded-lg bg-stone-50 px-3 py-2"
+                          >
+                            <span
+                              className={
+                                l.method === "GET"
+                                  ? "text-tapiro"
+                                  : "text-forest"
+                              }
+                            >
+                              {l.method}
+                            </span>
+                            <span className="truncate text-stone-600">
+                              {l.path}
+                            </span>
+                            <span
+                              className={`ml-auto ${
+                                l.status >= 200 && l.status < 300
+                                  ? "text-emerald-600"
+                                  : "text-orange-600"
+                              }`}
+                            >
+                              {l.status || "ERR"}
+                            </span>
+                          </motion.li>
+                        ))}
+                      </AnimatePresence>
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
