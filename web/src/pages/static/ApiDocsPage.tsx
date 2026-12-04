@@ -344,14 +344,6 @@ export default function ApiDocsPage() {
                   </a>
                   ).
                 </li>
-                <li>
-                  <span className="font-semibold text-gray-800 dark:text-gray-100">
-                    Rate Limiting:
-                  </span>{" "}
-                  (Information about rate limits, if any, would go here. E.g.,
-                  "API requests are rate-limited to X requests per minute per
-                  API key.")
-                </li>
               </ul>
             </section>
             {/* Endpoints */}
@@ -543,16 +535,16 @@ export default function ApiDocsPage() {
               <p className="mb-2 text-gray-700 dark:text-gray-300">
                 The Tapiro Taxonomy is a hierarchical classification system for
                 products, services, and user interests. Accurate use of this
-                taxonomy is **critical** for the effectiveness of Tapiro's AI
+                taxonomy matters a lot for the effectiveness of Tapiro's AI
                 models in generating meaningful user preferences.
               </p>
               <p className="mb-2 text-gray-700 dark:text-gray-300">
-                **Structure:** The taxonomy consists of categories, each with a
-                unique ID and a human-readable name. Categories can have
-                parent-child relationships to form a hierarchy.
+                <strong>Structure:</strong> The taxonomy consists of categories,
+                each with a unique ID and a human-readable name. Categories can
+                have parent-child relationships to form a hierarchy.
               </p>
               <p className="mb-2 text-gray-700 dark:text-gray-300">
-                **Usage:** When submitting data (e.g.,{" "}
+                <strong>Usage:</strong> When submitting data (e.g.,{" "}
                 <code className="rounded bg-gray-200 px-1 dark:bg-gray-700">
                   PurchaseItem.category
                 </code>{" "}
@@ -564,11 +556,16 @@ export default function ApiDocsPage() {
                 name as defined in the Tapiro Taxonomy.
               </p>
               <p className="mb-2 text-gray-700 dark:text-gray-300">
-                **Obtaining the Taxonomy:** (Details on how stores can
-                access/view the taxonomy. E.g., "The full taxonomy can be
-                retrieved via the `/taxonomy/categories` endpoint in the Tapiro
-                Internal API if exposed, or it is provided during
-                onboarding/available in your Store Dashboard.")
+                <strong>Where to find it:</strong> the full list lives in{" "}
+                <a
+                  href="https://github.com/CDevmina/Tapiro/blob/Development/ml-service/app/data/taxonomy.yaml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:underline dark:text-blue-400"
+                >
+                  ml-service/app/data/taxonomy.yaml
+                </a>
+                .
               </p>
               <p className="mb-1 font-semibold text-gray-800 dark:text-gray-100">
                 Example Snippet:

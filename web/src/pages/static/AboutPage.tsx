@@ -1,275 +1,114 @@
-import { Card, Button } from "flowbite-react";
-import {
-  HiOutlineShieldCheck,
-  HiOutlineUsers,
-  HiOutlineLightBulb,
-  HiOutlineMail,
-  HiOutlinePhone,
-  HiOutlineLocationMarker,
-  HiOutlineChatAlt2,
-  HiOutlineQuestionMarkCircle,
-  HiOutlineArrowRight,
-} from "react-icons/hi"; // Using Hi for consistency if Hi2 not used elsewhere or if these are preferred
-import { Link } from "react-router"; // Assuming react-router is used
+import { Link } from "react-router";
+import { motion } from "motion/react";
+import ArchitectureMap from "../../components/home/ArchitectureMap";
+import { DEMO_SHOP_URL, GITHUB_URL } from "../../config";
+
+const decisions = [
+  {
+    title: "Consent is checked by the API, not the UI",
+    body: "The Store API refuses with a 403 when sharing is off or the store is blocked. A store can't get around it by calling the endpoint directly, because the check happens before any data is read.",
+  },
+  {
+    title: "A small embedding model on CPU",
+    body: "all-MiniLM-L6-v2 is about 90 MB and fast enough on a scale-to-zero container. It maps free-text product names onto the taxonomy without a GPU bill.",
+  },
+  {
+    title: "OpenAPI first",
+    body: "Both Express APIs are written against openapi.yaml and validated by oas3-tools. The web app's TypeScript client is generated from the same file, so the types can't drift.",
+  },
+  {
+    title: "Redis in front of the hot path",
+    body: "API key lookups and preference reads are cached with short TTLs, and the cache is cleared when a shopper changes their privacy settings.",
+  },
+  {
+    title: "A demo that cleans up after itself",
+    body: "GitHub Actions deploys on every push and re-seeds the demo accounts every night, so whatever visitors change is gone by morning.",
+  },
+];
 
 export default function AboutPage() {
   return (
-    <div className="bg-gray-50 dark:bg-gray-900">
-      {/* Hero Section */}
-      <section className="bg-slate-100 py-20 dark:bg-slate-800">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl font-extrabold text-slate-900 dark:text-white">
-            About Tapiro
-          </h1>
-          <p className="mt-4 text-xl text-slate-600 dark:text-slate-300">
-            Redefining the relationship between users, data, and
-            personalization.
-          </p>
-        </div>
+    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="max-w-3xl"
+      >
+        <h1 className="text-4xl leading-tight font-bold sm:text-5xl">
+          Stores already guess what you like. Tapiro lets you check their
+          working.
+        </h1>
+        <p className="mt-6 text-lg leading-relaxed text-gray-600 dark:text-gray-300">
+          Every shop builds its own picture of you from what you buy, and you
+          never see it. Tapiro keeps one profile per shopper, shows it to them
+          in full, and only hands it to stores they've allowed. Stores get
+          better data than they'd collect alone, and shoppers get a say.
+        </p>
+      </motion.div>
+
+      <section className="mt-16">
+        <h2 className="text-2xl font-bold sm:text-3xl">How the pieces fit</h2>
+        <p className="mt-2 mb-8 max-w-2xl text-gray-600 dark:text-gray-300">
+          Pick a service to see what it does and who it talks to.
+        </p>
+        <ArchitectureMap />
       </section>
 
-      <div className="container mx-auto px-4 py-16">
-        {/* The Challenge Section */}
-        <section className="mb-16">
-          <Card className="shadow-lg dark:bg-gray-800">
-            <div className="mb-3 flex items-center">
-              <HiOutlineLightBulb className="mr-4 h-10 w-10 text-yellow-500" />
-              <h2 className="text-3xl font-semibold text-gray-900 dark:text-white">
-                The Challenge: Data Fragmentation & User Disempowerment
-              </h2>
-            </div>
-            <p className="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-              In today's digital world, personalized experiences are key.
-              However, this has often led to aggressive and fragmented data
-              collection across countless platforms. Users are left with little
-              transparency or control over their personal information, and
-              businesses struggle with siloed data that hinders truly effective
-              personalization.
-            </p>
-          </Card>
-        </section>
-
-        {/* Our Mission Section */}
-        <section className="mb-16">
-          <Card className="shadow-lg dark:bg-gray-800">
-            <div className="mb-3 flex items-center">
-              <HiOutlineShieldCheck className="mr-4 h-10 w-10 text-blue-600 dark:text-blue-500" />
-              <h2 className="text-3xl font-semibold text-gray-900 dark:text-white">
-                Our Mission: Centralized Control, Enhanced Personalization
-              </h2>
-            </div>
-            <p className="mb-4 text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-              Tapiro is engineered to address these challenges head-on. We are
-              building a secure, centralized platform that acts as a trusted
-              intermediary, managing the flow of data between individuals and
-              the services that require this data for personalization.
-            </p>
-            <p className="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-              Our core aim is to return control of data to the user while
-              simultaneously enabling businesses to achieve better, more
-              accurate, and ethically-sourced personalization results.
-            </p>
-          </Card>
-        </section>
-
-        {/* What This Means for You Section */}
-        <section className="mb-16">
-          <div className="mb-8 text-center">
-            <HiOutlineUsers className="mx-auto mb-3 h-12 w-12 text-green-500" />
-            <h2 className="text-3xl font-semibold text-gray-900 dark:text-white">
-              What This Means for You
-            </h2>
-          </div>
-          <div className="grid gap-8 md:grid-cols-2">
-            <Card className="shadow-md dark:bg-gray-800">
-              <h3 className="mb-3 text-2xl font-medium text-gray-800 dark:text-gray-100">
-                For Users:
-              </h3>
-              <ul className="list-inside list-disc space-y-2 text-lg text-gray-700 dark:text-gray-300">
-                <li>
-                  <span className="font-semibold">Empowerment:</span> Manage
-                  your data sharing preferences with ease. View, update, or
-                  revoke consent at any time.
-                </li>
-                <li>
-                  <span className="font-semibold">Transparency:</span>{" "}
-                  Understand how your data contributes to the experiences you
-                  receive.
-                </li>
-                <li>
-                  <span className="font-semibold">Better Experiences:</span>{" "}
-                  Enjoy more relevant recommendations and offers from services
-                  that respect your choices.
-                </li>
-              </ul>
-            </Card>
-            <Card className="shadow-md dark:bg-gray-800">
-              <h3 className="mb-3 text-2xl font-medium text-gray-800 dark:text-gray-100">
-                For Stores & Services:
-              </h3>
-              <ul className="list-inside list-disc space-y-2 text-lg text-gray-700 dark:text-gray-300">
-                <li>
-                  <span className="font-semibold">Quality Data:</span> Access
-                  richer, consented user data for superior personalization.
-                </li>
-                <li>
-                  <span className="font-semibold">Ethical Approach:</span> Build
-                  trust by partnering with a platform that prioritizes user
-                  privacy.
-                </li>
-                <li>
-                  <span className="font-semibold">Simplified Integration:</span>{" "}
-                  Leverage our robust APIs and AI-driven insights to enhance
-                  your offerings.
-                </li>
-              </ul>
-            </Card>
-          </div>
-        </section>
-
-        {/* Our Vision Section */}
-        <section className="mb-16">
-          <Card className="shadow-lg dark:bg-gray-800">
-            <h2 className="mb-4 text-3xl font-semibold text-gray-900 dark:text-white">
-              Our Vision
-            </h2>
-            <p className="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-              Tapiro envisions a future where data management is transparent,
-              ethical, and user-centric. We believe that by fostering a
-              respectful data ecosystem, both individuals and businesses can
-              thrive. We are committed to developing solutions that not only
-              address current data privacy concerns but also anticipate the
-              needs of a rapidly evolving digital landscape.
-            </p>
-          </Card>
-        </section>
-
-        {/* Contact Us Section */}
-        <section className="mb-16 rounded-lg bg-white p-8 shadow-xl dark:bg-gray-800">
-          <h2 className="mb-8 text-center text-3xl font-semibold text-gray-900 dark:text-white">
-            Get in Touch
+      <section className="mt-20 grid gap-10 lg:grid-cols-[1fr_2fr]">
+        <div>
+          <h2 className="text-2xl font-bold sm:text-3xl">
+            Decisions worth explaining
           </h2>
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {/* Email */}
-            <div className="flex flex-col items-center text-center">
-              <HiOutlineMail className="mb-3 h-12 w-12 text-blue-600 dark:text-blue-500" />
-              <h3 className="mb-2 text-xl font-medium text-gray-800 dark:text-gray-100">
-                Email Us
-              </h3>
-              <p className="text-gray-700 dark:text-gray-300">
-                Have questions or feedback?
-              </p>
-              <a
-                href="mailto:support@tapiro.com"
-                className="text-blue-600 hover:underline dark:text-blue-400"
-              >
-                support@tapiro.com
-              </a>
-            </div>
-
-            {/* Phone (Placeholder) */}
-            <div className="flex flex-col items-center text-center">
-              <HiOutlinePhone className="mb-3 h-12 w-12 text-green-500" />
-              <h3 className="mb-2 text-xl font-medium text-gray-800 dark:text-gray-100">
-                Call Us
-              </h3>
-              <p className="text-gray-700 dark:text-gray-300">
-                Mon - Fri, 9am - 5pm (EST)
-              </p>
-              <p className="text-gray-700 dark:text-gray-300">
-                +1 (555) 123-4567
-              </p>
-            </div>
-
-            {/* Location (Placeholder) */}
-            <div className="flex flex-col items-center text-center">
-              <HiOutlineLocationMarker className="mb-3 h-12 w-12 text-purple-500" />
-              <h3 className="mb-2 text-xl font-medium text-gray-800 dark:text-gray-100">
-                Our Office
-              </h3>
-              <p className="text-gray-700 dark:text-gray-300">
-                123 Tapiro Lane
-              </p>
-              <p className="text-gray-700 dark:text-gray-300">
-                Data City, DC 54321
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Chat & Support Section */}
-        <section className="mb-16">
-          <div className="mb-8 text-center">
-            <h2 className="text-3xl font-semibold text-gray-900 dark:text-white">
-              Need Help?
-            </h2>
-          </div>
-          <div className="grid gap-8 md:grid-cols-2">
-            <Card className="shadow-md hover:shadow-lg dark:bg-gray-800">
-              <div className="flex items-start">
-                <HiOutlineChatAlt2 className="mr-4 h-10 w-10 flex-shrink-0 text-teal-500" />
-                <div>
-                  <h3 className="mb-2 text-xl font-medium text-gray-800 dark:text-gray-100">
-                    Live Chat
-                  </h3>
-                  <p className="mb-3 text-gray-700 dark:text-gray-300">
-                    Connect with our support team instantly for quick
-                    assistance. (Coming Soon)
-                  </p>
-                  <Button color="teal" disabled>
-                    Start Chat
-                  </Button>
-                </div>
-              </div>
-            </Card>
-            <Card className="shadow-md hover:shadow-lg dark:bg-gray-800">
-              <div className="flex items-start">
-                <HiOutlineQuestionMarkCircle className="mr-4 h-10 w-10 flex-shrink-0 text-indigo-500" />
-                <div>
-                  <h3 className="mb-2 text-xl font-medium text-gray-800 dark:text-gray-100">
-                    Support & FAQ
-                  </h3>
-                  <p className="mb-3 text-gray-700 dark:text-gray-300">
-                    Find answers to common questions in our comprehensive FAQ or
-                    join our community forum.
-                  </p>
-                  <Link to="/faq">
-                    {" "}
-                    {/* Assuming you might have an FAQ page */}
-                    <Button color="indigo" outline>
-                      Visit FAQ
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </Card>
-          </div>
-        </section>
-
-        {/* Call to Action Section */}
-        <section className="py-12 text-center">
-          <h2 className="mb-4 text-3xl font-bold text-gray-900 dark:text-white">
-            Ready to Experience the Future of Data?
-          </h2>
-          <p className="mb-8 text-lg text-gray-600 dark:text-gray-300">
-            Join Tapiro today and take control of your digital identity or
-            empower your business with ethical data.
+          <p className="mt-3 text-gray-600 dark:text-gray-300">
+            The parts that took the most thought, and why they ended up the way
+            they did.
           </p>
-          <div className="flex flex-col space-y-4 sm:flex-row sm:justify-center sm:space-y-0 sm:space-x-4">
-            <Link to="/register">
-              <Button size="lg" color="blue">
-                Get Started as a User
-                <HiOutlineArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-            <Link to="/contact-sales">
-              <Button size="lg" color="green" outline>
-                Partner as a Store
-              </Button>
-            </Link>
-          </div>
-        </section>
-      </div>
+        </div>
+        <dl className="divide-y divide-gray-200 dark:divide-gray-800">
+          {decisions.map((d) => (
+            <div key={d.title} className="py-5 first:pt-0">
+              <dt className="font-display text-lg font-semibold">{d.title}</dt>
+              <dd className="mt-1.5 leading-relaxed text-gray-600 dark:text-gray-300">
+                {d.body}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="mt-20 flex flex-col items-start gap-6 rounded-[28px] border border-gray-200 bg-white p-8 sm:flex-row sm:items-center sm:justify-between dark:border-gray-700 dark:bg-gray-800">
+        <div>
+          <h2 className="text-2xl font-bold">See it working</h2>
+          <p className="mt-1 text-gray-600 dark:text-gray-300">
+            Log in with a demo account, or read the code.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/#try"
+            className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+          >
+            Demo accounts
+          </Link>
+          <a
+            href={DEMO_SHOP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full border border-gray-300 px-5 py-2.5 text-sm font-semibold transition hover:border-gray-400 dark:border-gray-600"
+          >
+            Demo shop
+          </a>
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full border border-gray-300 px-5 py-2.5 text-sm font-semibold transition hover:border-gray-400 dark:border-gray-600"
+          >
+            GitHub
+          </a>
+        </div>
+      </section>
     </div>
   );
 }
