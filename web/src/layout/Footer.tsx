@@ -8,7 +8,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link to="/" className="flex items-center gap-2.5">
-            <img src="/icons/logo/tapiro.png" className="h-7 w-7" alt="" />
+            <img src="/brand/tapiro-mark.svg" className="h-8 w-8" alt="" />
             <span className="font-display text-xl font-bold">Tapiro</span>
           </Link>
           <p className="mt-3 max-w-sm text-sm text-gray-600 dark:text-gray-400">

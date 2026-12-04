@@ -74,7 +74,7 @@ export function Header() {
         }`}
       >
         <Link to="/" className="flex items-center gap-2.5">
-          <img src="/icons/logo/tapiro.png" className="h-7 w-7" alt="" />
+          <img src="/brand/tapiro-mark.svg" className="h-8 w-8" alt="" />
           <span className="font-display text-xl font-bold tracking-tight">
             Tapiro
           </span>
