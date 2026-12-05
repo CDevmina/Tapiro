@@ -1,3 +1,5 @@
+import hmac
+
 from fastapi import Security, HTTPException, status, Depends
 from fastapi.security.api_key import APIKeyHeader
 from app.core.config import settings
@@ -10,7 +12,7 @@ async def get_api_key(api_key_header: str = Security(api_key_header)):
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="API Key header is missing"
         )
-    if api_key_header != settings.SECRET_KEY:
+    if not hmac.compare_digest(api_key_header.encode(), settings.SECRET_KEY.encode()):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid API key"
