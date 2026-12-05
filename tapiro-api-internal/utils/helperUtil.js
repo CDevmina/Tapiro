@@ -27,3 +27,14 @@ exports.checkExistingRegistration = async function checkExistingRegistration(aut
     throw error;
   }
 };
+
+/**
+ * Escape a string so it matches literally inside a RegExp. Search boxes pass
+ * user text straight into Mongo regex queries, and without this a query like
+ * "(a+)+$" can pin the database CPU, or ".*" can match everything.
+ * @param {string} text
+ * @returns {string}
+ */
+exports.escapeRegex = function escapeRegex(text) {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+};
