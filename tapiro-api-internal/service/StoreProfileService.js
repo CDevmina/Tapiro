@@ -5,6 +5,7 @@ const { getUserData } = require('../utils/authUtil');
 const { CACHE_TTL, CACHE_KEYS } = require('../utils/cacheConfig');
 const { deleteAuth0User, updateUserMetadata } = require('../utils/auth0Util'); // <-- Import updateUserMetadata
 const { ObjectId } = require('mongodb'); // Import ObjectId
+const { escapeRegex } = require('../utils/helperUtil');
 
 /**
  * Get Store Profile
@@ -214,7 +215,8 @@ exports.searchStores = async function (req, query, limit = 10) {
     }
 
     const db = getDB();
-    const regex = new RegExp(query, 'i'); // Case-insensitive search
+    const regex = new RegExp(escapeRegex(query), 'i'); // Case-insensitive, literal match
+    const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 10, 1), 50);
 
     // Consider adding a text index on the 'name' field in the 'stores' collection for performance
     // db.collection('stores').createIndex({ name: "text" });
@@ -223,7 +225,7 @@ exports.searchStores = async function (req, query, limit = 10) {
     const stores = await db
       .collection('stores')
       .find({ name: regex }) // Using regex for simplicity here
-      .limit(parseInt(limit)) // Ensure limit is an integer
+      .limit(safeLimit)
       .project({ _id: 1, name: 1 }) // Project only ID and name
       .toArray();
 

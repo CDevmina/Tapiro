@@ -5,6 +5,7 @@ const { getUserData } = require('../utils/authUtil');
 const { CACHE_TTL, CACHE_KEYS } = require('../utils/cacheConfig');
 const { updateUserPhone, deleteAuth0User, updateUserMetadata } = require('../utils/auth0Util');
 const { ObjectId } = require('mongodb'); // Ensure ObjectId is imported
+const { escapeRegex } = require('../utils/helperUtil');
 
 /**
  * Get User Profile
@@ -383,7 +384,7 @@ exports.getRecentUserData = async function (
     // NOTE: For better performance on large datasets, consider a text index
     // on 'entries.items.name', 'entries.items.category', 'entries.query', etc.
     if (searchTerm) {
-      const regex = new RegExp(searchTerm, 'i'); // Case-insensitive regex
+      const regex = new RegExp(escapeRegex(searchTerm), 'i'); // Case-insensitive, literal match
       matchQuery.$or = [
         { 'entries.items.name': regex },
         { 'entries.items.category': regex },

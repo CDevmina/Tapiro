@@ -31,6 +31,14 @@ async function trackApiUsage(req, apiKey, storeId, keyId) {
 }
 
 /**
+ * Compare two hex digests in constant time
+ */
+function hashesMatch(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
+}
+
+/**
  * Middleware to validate API keys for store endpoints
  * Returns true if valid, throws error if invalid
  */
@@ -41,7 +49,9 @@ const validateApiKey = async (req, scopes, schema) => {
       throw new Error('API key required');
     }
 
-    const apiKeyDetailsCacheKey = `${CACHE_KEYS.API_KEY_DETAILS}${apiKey}`; 
+    // Cache by the key's hash so raw API keys never end up as Redis key names
+    const keyHash = crypto.createHash('sha256').update(apiKey).digest('hex');
+    const apiKeyDetailsCacheKey = `${CACHE_KEYS.API_KEY_DETAILS}${keyHash}`;
     let cachedApiKeyDetails = await getCache(apiKeyDetailsCacheKey);
 
     if (cachedApiKeyDetails) {
@@ -97,9 +107,7 @@ const validateApiKey = async (req, scopes, schema) => {
       throw new Error('Invalid API key (specific key not found or inactive)');
     }
 
-    const keyHash = crypto.createHash('sha256').update(apiKey).digest('hex');
-
-    if (keyHash !== foundKey.hashedKey) {
+    if (!hashesMatch(keyHash, foundKey.hashedKey)) {
       throw new Error('Invalid API key (hash mismatch)');
     }
 
@@ -123,4 +131,4 @@ const validateApiKey = async (req, scopes, schema) => {
   }
 };
 
-module.exports = { validateApiKey };
+module.exports = { validateApiKey, hashesMatch };
