@@ -1,36 +1,52 @@
 name: CI
 
-# Tests and builds every pull request. Deploys only happen from
-# "Build and deploy" after a merge to Development.
+# Tests and builds every pull request. "Build and deploy" calls this same
+# workflow before it ships anything, so a merge runs exactly these checks.
 
 on:
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
+concurrency:
+  # A new push to a PR cancels the older run. Calls from the deploy workflow
+  # get their own group so they never cancel each other.
+  group: ci-${{ github.event_name }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   api:
+    name: Test ${{ matrix.service }}
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         service: [tapiro-api-internal, tapiro-api-external]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.service }}/package-lock.json
       - name: Test
         working-directory: ${{ matrix.service }}
         run: npm ci && npm test
 
   frontends:
+    name: Build frontends
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            demo/package-lock.json
       - name: Type-check and build web
         working-directory: web
         run: npm ci && npm run build
