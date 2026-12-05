@@ -2,10 +2,110 @@
 @plugin "flowbite-react/plugin/tailwindcss";
 @source "../.flowbite-react/class-list.json";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Tapiro palette. Flowbite and the dashboards use `blue`, `primary` and
+ * `gray` everywhere, so redefining those scales here reskins every page
+ * without touching each component.
+ */
+@theme {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif,
+    sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* Ultramarine: the brand colour */
+  --color-blue-50: #eef1ff;
+  --color-blue-100: #dfe4ff;
+  --color-blue-200: #c4cdff;
+  --color-blue-300: #9eabff;
+  --color-blue-400: #7381fb;
+  --color-blue-500: #4f5df6;
+  --color-blue-600: #3046f2;
+  --color-blue-700: #2534d6;
+  --color-blue-800: #222dad;
+  --color-blue-900: #232c88;
+  --color-blue-950: #151a50;
+
+  --color-primary-50: var(--color-blue-50);
+  --color-primary-100: var(--color-blue-100);
+  --color-primary-200: var(--color-blue-200);
+  --color-primary-300: var(--color-blue-300);
+  --color-primary-400: var(--color-blue-400);
+  --color-primary-500: var(--color-blue-500);
+  --color-primary-600: var(--color-blue-600);
+  --color-primary-700: var(--color-blue-700);
+  --color-primary-800: var(--color-blue-800);
+  --color-primary-900: var(--color-blue-900);
+
+  /* Cool ink greys, tuned towards the brand blue */
+  --color-gray-50: #f4f6fb;
+  --color-gray-100: #eaedf5;
+  --color-gray-200: #d8dde9;
+  --color-gray-300: #bac2d4;
+  --color-gray-400: #8b95ad;
+  --color-gray-500: #646f89;
+  --color-gray-600: #4b556e;
+  --color-gray-700: #343d55;
+  --color-gray-800: #1f2740;
+  --color-gray-900: #141b2e;
+  --color-gray-950: #0c1120;
+
+  /* Consent (mint) and blocked (tangerine) */
+  --color-mint-50: #e8fbf4;
+  --color-mint-100: #c9f4e4;
+  --color-mint-300: #6fdcb8;
+  --color-mint-400: #3fcf9f;
+  --color-mint-500: #22c39a;
+  --color-mint-600: #14a07d;
+  --color-mint-700: #0f7d63;
+  --color-tangerine-100: #ffe8d9;
+  --color-tangerine-400: #ff9f5e;
+  --color-tangerine-500: #ff8a3d;
+  --color-tangerine-600: #e8691b;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
   body {
-    @apply bg-gray-50 dark:bg-gray-900;
+    @apply bg-gray-50 font-sans text-gray-900 dark:bg-gray-900 dark:text-gray-100;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue-500);
+    outline-offset: 2px;
   }
 }
 
-@custom-variant dark (&:where(.dark, .dark *));
+@layer components {
+  /* Faint dot grid used behind the hero and the live demo panel */
+  .dot-grid {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      color-mix(in oklab, var(--color-gray-400) 35%, transparent) 1px,
+      transparent 0
+    );
+    background-size: 22px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

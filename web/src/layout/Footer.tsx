@@ -1,75 +1,81 @@
-import {
-  Footer as FlowbiteFooter, // Keep alias for the main container if preferred
-  FooterBrand,
-  FooterCopyright,
-  FooterDivider,
-  FooterIcon,
-  FooterLink,
-  FooterLinkGroup,
-  FooterTitle,
-} from "flowbite-react";
-import { BsGithub, BsTwitter, BsDribbble } from "react-icons/bs"; // Example icons
+import { Link } from "react-router";
+import { BsGithub } from "react-icons/bs";
+import { DEMO_SHOP_URL, GITHUB_URL } from "../config";
 
 export function Footer() {
   return (
-    <FlowbiteFooter container>
-      <div className="w-full">
-        <div className="grid w-full justify-between sm:flex sm:justify-between md:flex md:grid-cols-1">
-          <div>
-            {/* You can replace this with your logo */}
-            <FooterBrand
-              href="/"
-              src="/flowbite-react.svg" // Using vite logo as placeholder
-              alt="Tapiro Logo"
-              name="Tapiro"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-8 sm:mt-4 sm:grid-cols-3 sm:gap-6">
-            <div>
-              <FooterTitle title="About" />
-              <FooterLinkGroup col>
-                <FooterLink href="/about">About Tapiro</FooterLink>
-                <FooterLink href="/for-users">For Users</FooterLink>
-                <FooterLink href="/for-stores">For Stores</FooterLink>
-              </FooterLinkGroup>
-            </div>
-            <div>
-              <FooterTitle title="Resources" />
-              <FooterLinkGroup col>
-                <FooterLink href="/api-docs">API Documentation</FooterLink>
-                <FooterLink
-                  href="https://github.com/your-repo" // Keep href for external links
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  GitHub
-                </FooterLink>
-              </FooterLinkGroup>
-            </div>
-            <div>
-              <FooterTitle title="Legal" />
-              <FooterLinkGroup col>
-                <FooterLink href="/privacy">Privacy Policy</FooterLink>
-                <FooterLink href="/terms">Terms &amp; Conditions</FooterLink>
-              </FooterLinkGroup>
-            </div>
-          </div>
+    <footer className="border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <Link to="/" className="flex items-center gap-2.5">
+            <img src="/brand/tapiro-mark.svg" className="h-8 w-8" alt="" />
+            <span className="font-display text-xl font-bold">Tapiro</span>
+          </Link>
+          <p className="mt-3 max-w-sm text-sm text-gray-600 dark:text-gray-400">
+            A preference profile that shoppers can read, edit and switch off,
+            with an API for the stores they let in.
+          </p>
         </div>
-        <FooterDivider />
-        <div className="w-full sm:flex sm:items-center sm:justify-between">
-          <FooterCopyright
-            href="/"
-            by="Tapiro™"
-            year={new Date().getFullYear()}
-          />
-          <div className="mt-4 flex space-x-6 sm:mt-0 sm:justify-center">
-            {/* Add social media links if needed */}
-            <FooterIcon href="#" icon={BsGithub} />
-            <FooterIcon href="#" icon={BsTwitter} />
-            <FooterIcon href="#" icon={BsDribbble} />
-          </div>
-        </div>
+        <nav aria-label="Product">
+          <p className="text-sm font-semibold">Product</p>
+          <ul className="mt-3 space-y-2 text-sm text-gray-600 dark:text-gray-400">
+            <li>
+              <Link
+                className="hover:text-blue-700 dark:hover:text-blue-300"
+                to="/about"
+              >
+                About Tapiro
+              </Link>
+            </li>
+            <li>
+              <Link
+                className="hover:text-blue-700 dark:hover:text-blue-300"
+                to="/api-docs"
+              >
+                API docs
+              </Link>
+            </li>
+            <li>
+              <a
+                className="hover:text-blue-700 dark:hover:text-blue-300"
+                href={DEMO_SHOP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Demo shop
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <nav aria-label="Project">
+          <p className="text-sm font-semibold">Project</p>
+          <ul className="mt-3 space-y-2 text-sm text-gray-600 dark:text-gray-400">
+            <li>
+              <a
+                className="inline-flex items-center gap-2 hover:text-blue-700 dark:hover:text-blue-300"
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <BsGithub /> Source code
+              </a>
+            </li>
+            <li>
+              <Link
+                className="hover:text-blue-700 dark:hover:text-blue-300"
+                to="/#try"
+              >
+                Demo accounts
+              </Link>
+            </li>
+          </ul>
+        </nav>
       </div>
-    </FlowbiteFooter>
+      <div className="border-t border-gray-200 dark:border-gray-800">
+        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-gray-500 sm:px-6">
+          © {new Date().getFullYear()} Tapiro. Demo data resets every night.
+        </p>
+      </div>
+    </footer>
   );
 }
