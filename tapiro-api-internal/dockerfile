@@ -1,4 +1,4 @@
-FROM node:18-alpine AS development
+FROM node:24-alpine AS development
 WORKDIR /app
 COPY package*.json ./
 RUN --mount=type=cache,target=/root/.npm npm install
@@ -8,7 +8,7 @@ EXPOSE 3000
 CMD ["nodemon", "index.js"]
 
 # Lean image for deployment: production dependencies only, no nodemon
-FROM node:20-alpine AS production
+FROM node:24-alpine AS production
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package*.json ./

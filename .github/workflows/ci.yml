@@ -1,0 +1,39 @@
+name: CI
+
+# Tests and builds every pull request. Deploys only happen from
+# "Build and deploy" after a merge to Development.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [tapiro-api-internal, tapiro-api-external]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test
+        working-directory: ${{ matrix.service }}
+        run: npm ci && npm test
+
+  frontends:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Type-check and build web
+        working-directory: web
+        run: npm ci && npm run build
+      - name: Build demo store
+        working-directory: demo
+        run: npm ci && npm run build
