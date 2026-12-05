@@ -1,0 +1,64 @@
+name: Reset user data
+
+# Manual only. Deletes Tapiro's users, stores, submitted history and API
+# usage logs in Mongo and Auth0, then reseeds the demo. Defaults to a dry run
+# that only prints what would go.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run prints counts; delete actually deletes"
+        type: choice
+        options: [dry-run, delete]
+        default: dry-run
+      keep_demo:
+        description: "Keep the demo shopper and demo store"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Reset
+        working-directory: tapiro-api-internal
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          DB_NAME: tapiro
+          AUTH0_ISSUER_BASE_URL: https://${{ vars.VITE_AUTH0_DOMAIN }}
+          AUTH0_M2M_CLIENT_ID: ${{ secrets.AUTH0_M2M_CLIENT_ID }}
+          AUTH0_M2M_CLIENT_SECRET: ${{ secrets.AUTH0_M2M_CLIENT_SECRET }}
+          DEMO_USER_EMAIL: ${{ vars.DEMO_USER_EMAIL }}
+          DEMO_STORE_EMAIL: ${{ vars.DEMO_STORE_EMAIL }}
+          KEEP_DEMO: ${{ inputs.keep_demo && '1' || '0' }}
+          # For the reseed
+          EXTERNAL_API_URL: ${{ vars.VITE_STORE_API_URL }}
+          AUTH0_USER_ROLE_ID: ${{ secrets.AUTH0_USER_ROLE_ID }}
+          AUTH0_STORE_ROLE_ID: ${{ secrets.AUTH0_STORE_ROLE_ID }}
+          DEMO_USER_PASSWORD: ${{ secrets.DEMO_USER_PASSWORD }}
+          DEMO_STORE_PASSWORD: ${{ secrets.DEMO_STORE_PASSWORD }}
+          DEMO_STORE_API_KEY: ${{ secrets.DEMO_STORE_API_KEY }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          npm ci --omit=dev
+          if [ "$MODE" = "delete" ]; then
+            node scripts/resetData.js --delete
+            # The APIs scale to zero; the first call can take a minute to wake them
+            for _ in 1 2 3 4 5 6; do curl -sf "$EXTERNAL_API_URL/ping" > /dev/null && break; sleep 20; done
+            node scripts/seedDemo.js
+          else
+            node scripts/resetData.js
+          fi
+
