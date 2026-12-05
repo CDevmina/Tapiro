@@ -100,7 +100,11 @@ jobs:
           az config set extension.use_dynamic_install=yes_without_prompt
           RG="${{ vars.AZURE_RESOURCE_GROUP }}"
           az containerapp update -n tapiro-ml -g "$RG" --image "$IMAGE_PREFIX-ml:$GITHUB_SHA" -o none
-          az containerapp update -n tapiro-api-external -g "$RG" --image "$IMAGE_PREFIX-api-external:$GITHUB_SHA" -o none
+          # The Store API hands out Connect with Tapiro links that point at the web app
+          WEB_HOST="$(az staticwebapp show -n tapiro-web -g "$RG" --query defaultHostname -o tsv 2>/dev/null || true)"
+          EXTRA_ENV=()
+          if [ -n "$WEB_HOST" ]; then EXTRA_ENV=(--set-env-vars "TAPIRO_WEB_URL=https://$WEB_HOST"); fi
+          az containerapp update -n tapiro-api-external -g "$RG" --image "$IMAGE_PREFIX-api-external:$GITHUB_SHA" "${EXTRA_ENV[@]}" -o none
           az containerapp update -n tapiro-api-internal -g "$RG" --image "$IMAGE_PREFIX-api-internal:$GITHUB_SHA" -o none
 
   deploy-frontends:

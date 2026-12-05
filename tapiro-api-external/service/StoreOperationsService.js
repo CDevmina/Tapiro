@@ -238,3 +238,30 @@ exports.submitUserData = async function (req, body) {
     return respondWithCode(500, { code: 500, message: 'Internal server error' });
   }
 };
+
+/**
+ * Get the store that owns the calling API key, with its Connect link
+ */
+exports.getCurrentStore = async function (req) {
+  try {
+    const { ObjectId } = require('mongodb');
+    if (!req.storeId || !ObjectId.isValid(req.storeId)) {
+      return respondWithCode(401, { code: 401, message: 'Invalid API key' });
+    }
+    const store = await getDB()
+      .collection('stores')
+      .findOne({ _id: new ObjectId(req.storeId) }, { projection: { name: 1 } });
+    if (!store) {
+      return respondWithCode(401, { code: 401, message: 'Invalid API key' });
+    }
+    const web = (process.env.TAPIRO_WEB_URL || '').replace(/\/+$/, '');
+    return respondWithCode(200, {
+      storeId: req.storeId,
+      name: store.name,
+      connectUrl: web ? `${web}/connect/${req.storeId}` : null,
+    });
+  } catch (error) {
+    console.error('Get current store failed:', error);
+    return respondWithCode(500, { code: 500, message: 'Internal server error' });
+  }
+};

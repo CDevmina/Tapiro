@@ -5,6 +5,7 @@ const request = require('supertest');
 jest.mock('../../service/StoreOperationsService', () => ({
   getUserPreferences: jest.fn(),
   submitUserData: jest.fn(),
+  getCurrentStore: jest.fn(),
 }));
 jest.mock('../../service/HealthService', () => ({ healthCheck: jest.fn(), ping: jest.fn() }));
 
@@ -74,4 +75,12 @@ test('unknown routes 404 and docs are served', async () => {
   expect((await request(app).get('/nope')).status).toBe(404);
   expect((await request(app).get('/docs/')).status).toBe(200);
   expect((await request(app).get('/api-docs')).body.openapi).toBe('3.0.0');
+});
+
+test('GET /store is wired to getCurrentStore and needs a key', async () => {
+  StoreOps.getCurrentStore.mockResolvedValue(respondWithCode(200, { storeId: 'store1' }));
+  expect((await request(app).get('/store')).status).toBe(401);
+  const res = await request(app).get('/store').set('X-API-Key', 'fake-good-key');
+  expect(res.status).toBe(200);
+  expect(res.body.storeId).toBe('store1');
 });

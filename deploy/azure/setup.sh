@@ -92,7 +92,7 @@ echo "== tapiro-api-external"
 create_or_update tapiro-api-external 3001 external 0.25 0.5Gi "$COMMON_SECRETS" \
   "NODE_ENV=production PORT=3001 MONGODB_URI=secretref:mongodb-uri DB_NAME=tapiro \
    REDIS_URL=secretref:redis-url AI_SERVICE_URL=http://tapiro-ml/api AI_SERVICE_API_KEY=secretref:ai-key \
-   ALLOWED_ORIGINS=https://$DEMO_HOST"
+   ALLOWED_ORIGINS=https://$DEMO_HOST TAPIRO_WEB_URL=https://$WEB_HOST"
 
 echo "== tapiro-api-internal"
 INTERNAL_FQDN="$(az containerapp show -n tapiro-api-internal -g "$RG" --query properties.configuration.ingress.fqdn -o tsv 2>/dev/null || true)"

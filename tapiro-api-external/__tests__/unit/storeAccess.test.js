@@ -99,3 +99,19 @@ describe('store endpoints no longer opt users in on their own', () => {
     expect(updateOne).not.toHaveBeenCalled();
   });
 });
+
+describe('getCurrentStore', () => {
+  const { getCurrentStore } = require('../../service/StoreOperationsService');
+
+  test('returns the key owner and a connect link', async () => {
+    process.env.TAPIRO_WEB_URL = 'https://tapiro.example.test/';
+    getDB.mockReturnValue({ collection: () => ({ findOne: jest.fn().mockResolvedValue({ name: 'Mercato' }) }) });
+    const res = await getCurrentStore({ storeId: STORE });
+    expect(res.code).toBe(200);
+    expect(res.payload).toEqual({
+      storeId: STORE,
+      name: 'Mercato',
+      connectUrl: `https://tapiro.example.test/connect/${STORE}`,
+    });
+  });
+});
