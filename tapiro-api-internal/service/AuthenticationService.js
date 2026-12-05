@@ -3,7 +3,7 @@ const { setCache } = require('../utils/redisUtil');
 const { checkExistingRegistration } = require('../utils/helperUtil');
 const { respondWithCode } = require('../utils/writer');
 const { assignUserRole, updateUserMetadata, getUserMetadata } = require('../utils/auth0Util'); // Removed linkAccounts
-const { getUserData } = require('../utils/authUtil');
+const { getUserData, getVerifiedProfile } = require('../utils/authUtil');
 const { CACHE_TTL, CACHE_KEYS } = require('../utils/cacheConfig');
 
 /**
@@ -24,7 +24,15 @@ exports.registerUser = async function (req, body) {
       age,
     } = body;
 
-    const userData = req.user || (await getUserData(req.headers.authorization?.split(' ')[1]));
+    let userData;
+    try {
+      userData = await getVerifiedProfile(req);
+    } catch (err) {
+      if (err.code === 'EMAIL_NOT_VERIFIED') {
+        return respondWithCode(403, { code: 403, message: err.message });
+      }
+      throw err;
+    }
 
     const registration = await checkExistingRegistration(userData.sub);
     if (registration.exists) {
@@ -131,7 +139,15 @@ exports.registerStore = async function (req, body) {
     const db = getDB();
     const { name, address, webhooks } = body;
 
-    const userData = req.user || (await getUserData(req.headers.authorization?.split(' ')[1]));
+    let userData;
+    try {
+      userData = await getVerifiedProfile(req);
+    } catch (err) {
+      if (err.code === 'EMAIL_NOT_VERIFIED') {
+        return respondWithCode(403, { code: 403, message: err.message });
+      }
+      throw err;
+    }
 
     const registration = await checkExistingRegistration(userData.sub);
     if (registration.exists) {
