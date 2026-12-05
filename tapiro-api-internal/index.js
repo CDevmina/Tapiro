@@ -1,8 +1,7 @@
 require('dotenv').config();
 const path = require('path');
 const http = require('http');
-const express = require('express'); // Import express
-const oas3Tools = require('oas3-tools');
+const { createApp } = require('./lib/openapiApp');
 const cors = require('cors');
 const { checkJwtAndScope } = require('./middleware/authMiddleware');
 const { connectDB } = require('./utils/mongoUtil');
@@ -19,34 +18,12 @@ const corsOptions = {
   maxAge: 86400,
 };
 
-// swaggerRouter configuration
-const options = {
-  routing: {
-    controllers: path.join(__dirname, './controllers'),
-  },
-  openApiValidator: {
-    validateSecurity: {
-      handlers: {
-        oauth2: checkJwtAndScope,
-      },
-    },
-  },
-};
-
-// Create a base Express app instance
-const app = express();
-
-// Apply CORS middleware directly to the Express app
-app.use(cors(corsOptions));
-
-// Configure oas3Tools with the OpenAPI spec and options
-const expressAppConfig = oas3Tools.expressAppConfig(
-  path.join(__dirname, 'api/openapi.yaml'),
-  options,
-);
-
-// Apply the oas3Tools middleware (router, validator) to the Express app
-app.use(expressAppConfig.getApp());
+const app = createApp({
+  specPath: path.join(__dirname, 'api/openapi.yaml'),
+  controllersDir: path.join(__dirname, 'controllers'),
+  securityHandlers: { oauth2: checkJwtAndScope },
+  before: [cors(corsOptions)],
+});
 
 // Initialize connections and start the server
 connectDB()

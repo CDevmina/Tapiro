@@ -4,7 +4,6 @@
   "description": "API for AI-Driven Personalized Advertising System",
   "main": "index.js",
   "scripts": {
-    "prestart": "npm install",
     "start": "node index.js",
     "lint": "eslint --fix .",
     "test": "jest",
@@ -22,16 +21,14 @@
   "private": true,
   "dependencies": {
     "axios": "^1.7.9",
-    "axios-retry": "^4.5.0",
-    "connect": "^3.2.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "js-yaml": "^3.3.0",
-    "jsonwebtoken": "^9.0.2",
+    "express": "^5.3.0",
+    "express-openapi-validator": "^5.6.2",
+    "js-yaml": "^4.3.2",
     "mongodb": "^6.13.0",
-    "oas3-tools": "^2.2.3",
-    "redis": "^4.7.0"
+    "redis": "^4.7.0",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
     "eslint": "^8.57.1",
@@ -43,5 +40,8 @@
     "nock": "^14.0.1",
     "prettier": "^3.5.0",
     "supertest": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
