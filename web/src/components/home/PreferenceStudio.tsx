@@ -86,12 +86,12 @@ function Switch({
 export default function PreferenceStudio() {
   const [cats, setCats] = useState(START);
   const [sharing, setSharing] = useState(true);
-  const [blocked, setBlocked] = useState<string[]>([]);
+  // Default deny: a store sees nothing until the shopper allows it
+  const [allowed, setAllowed] = useState<string[]>([STORES[0].id]);
   const [store, setStore] = useState(STORES[0].id);
 
   const storeName = STORES.find((s) => s.id === store)!.name;
-  const optedOut = blocked.includes(store);
-  const status = !sharing ? 403 : optedOut ? 403 : 200;
+  const status = sharing && allowed.includes(store) ? 200 : 403;
 
   const ranked = useMemo(
     () => [...cats].sort((a, b) => b.score - a.score),
@@ -109,9 +109,8 @@ export default function PreferenceStudio() {
         }
       : {
           code: 403,
-          message: !sharing
-            ? "User has not provided consent for data sharing"
-            : "No consent: user has opted out from sharing data with this store",
+          message:
+            "No consent: this user has not allowed your store to access their data",
         };
 
   const recommendations =
@@ -126,8 +125,8 @@ export default function PreferenceStudio() {
     setCats((cs) => cs.map((c) => (c.id === id ? { ...c, score } : c)));
 
   const toggleStore = (id: string) =>
-    setBlocked((b) =>
-      b.includes(id) ? b.filter((x) => x !== id) : [...b, id],
+    setAllowed((a) =>
+      a.includes(id) ? a.filter((x) => x !== id) : [...a, id],
     );
 
   return (
@@ -195,7 +194,7 @@ export default function PreferenceStudio() {
             >
               <span>{s.name}</span>
               <Switch
-                checked={!blocked.includes(s.id)}
+                checked={allowed.includes(s.id)}
                 onChange={() => toggleStore(s.id)}
                 label={`Allow ${s.name}`}
               />

@@ -70,6 +70,8 @@ paths:
       responses:
         "202":
           description: Data accepted for processing
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
         "401":
           $ref: "#/components/responses/UnauthorizedError"
         "400":
@@ -101,8 +103,6 @@ paths:
                 $ref: "#/components/schemas/UserPreferences"
         "403":
           $ref: "#/components/responses/ForbiddenError"
-        "404":
-          $ref: "#/components/responses/NotFoundError"
         "401":
           $ref: "#/components/responses/UnauthorizedError"
         "500":

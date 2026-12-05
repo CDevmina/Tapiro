@@ -67,11 +67,8 @@ Requires a valid API key in the `X-API-Key` header. See [Authentication Guide](.
   - `updatedAt` (string): ISO 8601 timestamp of when the preferences were last updated.
 
 - **`401 Unauthorized`**: Invalid or missing `X-API-Key`.
-- **`403 Forbidden`**: Access denied. This occurs if:
-  - The user has _not_ provided `dataSharingConsent` in Tapiro.
-  - The user _has_ explicitly opted out of sharing data with _your specific store_.
-    **You should treat this response as "no preferences available" and avoid personalization based on Tapiro data for this user.**
-- **`404 Not Found`**: The user specified by the email address (`{userId}`) does not exist in Tapiro.
+- **`403 Forbidden`**: No consent. Stores start with no access, so this is what you get unless the user has data sharing switched on _and_ has allowed your store on their Tapiro dashboard. It's also what you get when the email has no Tapiro account, so the API can't be used to check who's registered.
+    **Treat this response as "no preferences available" and don't personalize with Tapiro data for this user.**
 - **`500 Internal Server Error`**: An unexpected error occurred on the server.
 
 ## Important Considerations
