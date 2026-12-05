@@ -18,6 +18,7 @@ import StoreDashboard from "./pages/StoreDashboard/StoreDashboard";
 import { AuthProviderWrapper } from "./context/AuthContext";
 import PrivateRoute from "./components/auth/PrivateRoute";
 import NotFoundPage from "./pages/static/NotFoundPage";
+import ConnectPage from "./pages/ConnectPage";
 import StoreProfilePage from "./pages/StoreDashboard/StoreProfilePage";
 import UserProfilePage from "./pages/UserDashboard/UserProfilePage";
 
@@ -37,6 +38,11 @@ const router = createBrowserRouter([
       {
         path: "about",
         element: <AboutPage />,
+      },
+      {
+        // Connect with Tapiro: stores send shoppers here to ask for access
+        path: "connect/:storeId",
+        element: <ConnectPage />,
       },
       {
         path: "api-docs",

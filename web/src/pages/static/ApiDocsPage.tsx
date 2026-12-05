@@ -326,7 +326,12 @@ export default function ApiDocsPage() {
                     403 Forbidden
                   </code>{" "}
                   error until the user allows your store, and the same 403 if
-                  the email has no Tapiro account.
+                  the email has no Tapiro account. Send shoppers to your
+                  Connect with Tapiro link (from{" "}
+                  <code className="rounded bg-gray-200 px-1 dark:bg-gray-700">
+                    GET /store
+                  </code>{" "}
+                  or your dashboard) so they can allow you.
                 </li>
                 <li>
                   <span className="font-semibold text-gray-800 dark:text-gray-100">

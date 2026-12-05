@@ -161,6 +161,10 @@ function App() {
   const [isSimulatingData, setIsSimulatingData] = useState<boolean>(false); // --- NEW: Loading state for simulation ---
   const [apiError, setApiError] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  // Set when the Store API says this shopper hasn't allowed Mercato
+  const [noConsent, setNoConsent] = useState(false);
+  // From GET /store: who this API key belongs to and its Connect link
+  const [connectUrl, setConnectUrl] = useState<string | null>(null);
   const [log, setLog] = useState<
     { id: number; method: string; path: string; status: number }[]
   >([]);
@@ -198,6 +202,27 @@ function App() {
       setIsApiKeyModalOpen(true); // Open API key modal if it's not stored
     }
   }, []);
+
+  // Ask the Store API which store this key belongs to, for the Connect link
+  useEffect(() => {
+    if (!apiKey) return;
+    fetch(`${apiUrl}/store`, { headers: { "X-API-Key": apiKey } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((info) => setConnectUrl(info?.connectUrl ?? null))
+      .catch(() => setConnectUrl(null));
+  }, [apiKey, apiUrl]);
+
+  // Coming back from the Tapiro tab? Ask again, so allowing or revoking
+  // access there shows up here without a reload
+  useEffect(() => {
+    if (!userEmail || !apiKey) return;
+    const onFocus = () => {
+      if (document.visibilityState === "visible") fetchPreferences(userEmail);
+    };
+    document.addEventListener("visibilitychange", onFocus);
+    return () => document.removeEventListener("visibilitychange", onFocus);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userEmail, apiKey]);
 
   // Fetch preferences when userEmail and apiKey change
   useEffect(() => {
@@ -515,7 +540,12 @@ function App() {
     method: "GET" | "POST",
     body?: unknown,
     showSuccess = false // Flag to show success message
-  ): Promise<{ success: boolean; data?: unknown; error?: string }> => {
+  ): Promise<{
+    success: boolean;
+    data?: unknown;
+    error?: string;
+    status?: number;
+  }> => {
     setIsLoadingPrefs(method === "GET"); // Only show loading for GET for now
     setApiError(null);
     setApiSuccessMessage(null);
@@ -530,6 +560,7 @@ function App() {
       return { success: false, error: errorMsg };
     }
 
+    let lastStatus: number | undefined;
     try {
       const response = await fetch(`${apiUrl}${endpoint}`, {
         method: method,
@@ -541,6 +572,7 @@ function App() {
       });
 
       const responseData = await response.json().catch(() => null);
+      lastStatus = response.status;
       pushLog(method, endpoint.replace(/\/users\/[^/]+/, "/users/…"), response.status);
 
       if (!response.ok) {
@@ -567,7 +599,7 @@ function App() {
         // Auto-clear success message after a few seconds
         setTimeout(() => setApiSuccessMessage(null), 3000);
       }
-      return { success: true, data: responseData };
+      return { success: true, data: responseData, status: response.status };
     } catch (error: unknown) {
       const message =
         error instanceof Error ? error.message : "An unknown error occurred";
@@ -577,7 +609,7 @@ function App() {
         // Avoid overwriting specific errors
         setApiError(`API Error: ${message}`);
       }
-      return { success: false, error: message };
+      return { success: false, error: message, status: lastStatus };
     } finally {
       setIsLoadingPrefs(false);
     }
@@ -589,6 +621,11 @@ function App() {
       `/users/${encodeURIComponent(email)}/preferences`,
       "GET"
     );
+    setNoConsent(result.status === 403);
+    if (result.status === 403) {
+      // Not an error: this shopper simply hasn't allowed Mercato yet
+      setApiError(null);
+    }
     if (result.success && result.data) {
       // Assuming result.data matches the UserPreferences structure
       const prefsData = result.data as UserPreferences;
@@ -871,6 +908,46 @@ function App() {
         </section>
 
         <AnimatePresence>
+          {noConsent && userEmail && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="mb-6 flex flex-col gap-4 rounded-2xl border border-tapiro/30 bg-white p-5 sm:flex-row sm:items-center"
+            >
+              <div className="flex-1">
+                <p className="font-semibold">
+                  This shopper hasn't connected Tapiro to Mercato
+                </p>
+                <p className="mt-1 text-sm text-stone-600">
+                  Tapiro answered 403, so Mercato gets no profile and shows its
+                  default order. The shopper decides, on Tapiro, whether this
+                  shop can see their interests.
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-2">
+                {connectUrl && (
+                  <a
+                    href={connectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full bg-tapiro px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                  >
+                    Connect with Tapiro
+                  </a>
+                )}
+                <button
+                  onClick={() => userEmail && fetchPreferences(userEmail)}
+                  className="rounded-full border border-stone-300 px-4 py-2.5 text-sm font-medium hover:border-stone-900"
+                >
+                  Check again
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
           {(apiError || apiSuccessMessage) && (
             <motion.div
               initial={{ opacity: 0, y: -8 }}
@@ -974,6 +1051,23 @@ function App() {
                     </button>
                   </div>
                 </div>
+
+                {connectUrl && (
+                  <a
+                    href={connectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block rounded-2xl border border-stone-200 p-4 text-sm hover:border-stone-900"
+                  >
+                    <span className="font-semibold">
+                      {noConsent ? "Connect with Tapiro" : "Manage access on Tapiro"}
+                    </span>
+                    <span className="mt-1 block text-stone-600">
+                      Sign in as the demo shopper to allow Mercato or take
+                      access back, then press Check again here.
+                    </span>
+                  </a>
+                )}
 
                 <div>
                   <p className="mb-3 text-sm font-semibold">
