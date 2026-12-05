@@ -1,9 +1,11 @@
 # Tapiro
 
+[![CI](https://github.com/CDevmina/Tapiro/actions/workflows/ci.yml/badge.svg)](https://github.com/CDevmina/Tapiro/actions/workflows/ci.yml) [![Build and deploy](https://github.com/CDevmina/Tapiro/actions/workflows/deploy.yml/badge.svg?branch=Development)](https://github.com/CDevmina/Tapiro/actions/workflows/deploy.yml)
+
 Tapiro builds a preference profile for each shopper from the purchases and searches that stores send it, lets the shopper see and control that profile, and gives stores an API to use it for recommendations.
 
-**Live demo:** LIVE_URL_PENDING
-**Demo store:** DEMO_STORE_URL_PENDING
+**Live demo:** https://black-coast-091610900.5.azurestaticapps.net
+**Demo store:** https://witty-smoke-02de6bd00.6.azurestaticapps.net
 
 Press "Log in as demo user" or "Log in as demo store" on the home page. The logins are listed there too. Demo data resets every night.
 
