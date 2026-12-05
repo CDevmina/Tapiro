@@ -4,30 +4,50 @@ const { setCache, getCache, invalidateCache } = require('../utils/redisUtil');
 const { CACHE_TTL, CACHE_KEYS } = require('../utils/cacheConfig');
 const AIService = require('../clients/AIService');
 
+const NO_CONSENT_MESSAGE = 'No consent: this user has not allowed your store to access their data';
+
 /**
- * The public demo store's API key ships in the demo site's JavaScript, so
- * it may only touch demo users. Returns an error response, or null.
+ * Decide whether a store may read or write a user's data.
+ *
+ * Default deny: the user must have data sharing on AND have opted in to this
+ * specific store. Every refusal, including "no such user", returns the same
+ * 403 so a store can't use this API to find out who has a Tapiro account.
+ *
+ * The public demo store's API key ships in the demo site's JavaScript, so it
+ * may only ever touch demo users.
+ *
+ * Returns { user } when access is allowed, or { response } to send back.
  */
-async function blockDemoStoreForRealUsers(db, storeId, user) {
+async function checkStoreAccess(db, storeId, email) {
   const { ObjectId } = require('mongodb');
-  if (user.isDemo || !ObjectId.isValid(storeId)) return null;
-  const store = await db.collection('stores').findOne(
-    { _id: new ObjectId(storeId) },
-    { projection: { isDemo: 1 } },
-  );
-  if (store && store.isDemo) {
-    return respondWithCode(403, {
-      code: 403,
-      message: 'The demo store can only access demo users',
-    });
+  const denied = { response: respondWithCode(403, { code: 403, message: NO_CONSENT_MESSAGE }) };
+
+  const user = await db.collection('users').findOne({ email });
+  if (!user) return denied;
+
+  if (!user.isDemo && ObjectId.isValid(storeId)) {
+    const store = await db.collection('stores').findOne(
+      { _id: new ObjectId(storeId) },
+      { projection: { isDemo: 1 } },
+    );
+    if (store && store.isDemo) return denied;
   }
-  return null;
+
+  const privacy = user.privacySettings || {};
+  if (!privacy.dataSharingConsent) return denied;
+  if ((privacy.optOutStores || []).includes(storeId)) return denied;
+  if (!(privacy.optInStores || []).includes(storeId)) return denied;
+
+  return { user };
 }
 
 /**
  * Get user preferences for targeted advertising
  * Used by stores via API key authentication
  */
+exports.checkStoreAccess = checkStoreAccess;
+exports.NO_CONSENT_MESSAGE = NO_CONSENT_MESSAGE;
+
 exports.getUserPreferences = async function (req, userId) {
   try {
     // Validate storeId is set by the API key middleware
@@ -44,35 +64,9 @@ exports.getUserPreferences = async function (req, userId) {
     const cacheKey = `${CACHE_KEYS.STORE_PREFERENCES}${userId}:${req.storeId}`;
     const cachedPrefs = await getCache(cacheKey);
     
-    // Find user in database by email only (needed regardless of cache hit/miss for logging)
-    const user = await db.collection('users').findOne({ email: userId });
-
-    if (!user) {
-      return respondWithCode(404, {
-        code: 404,
-        message: 'User not found',
-      });
-    }
-
-    const demoBlock = await blockDemoStoreForRealUsers(db, req.storeId, user);
-    if (demoBlock) return demoBlock;
-
-    // Check for consent
-    if (!user.privacySettings?.dataSharingConsent) {
-      return respondWithCode(403, {
-        code: 403,
-        message: 'User has not provided consent for data sharing',
-      });
-    }
-
-    // Check if user has explicitly opted out from this store
-    const isOptedOut = user.privacySettings?.optOutStores?.includes(req.storeId);
-    if (isOptedOut) {
-      return respondWithCode(403, {
-        code: 403,
-        message: 'No consent: user has opted out from sharing data with this store',
-      });
-    }
+    const access = await checkStoreAccess(db, req.storeId, userId);
+    if (access.response) return access.response;
+    const { user } = access;
 
     // Log preference access event regardless of cache hit/miss
     await db.collection('userData').insertOne({
@@ -92,26 +86,6 @@ exports.getUserPreferences = async function (req, userId) {
     // Return cached response if available
     if (cachedPrefs) {
       return respondWithCode(200, JSON.parse(cachedPrefs));
-    }
-
-    // Check if user has explicitly opted in to this store
-    const isOptedIn = user.privacySettings?.optInStores?.includes(req.storeId);
-
-    // Only auto opt-in if not in opt-out list (which we've already checked)
-    if (!isOptedIn) {
-      await db.collection('users').updateOne(
-        { _id: user._id },
-        {
-          $addToSet: { 'privacySettings.optInStores': req.storeId },
-          $set: { updatedAt: new Date() },
-        },
-      );
-      // ---- ADD INVALIDATION ----
-      if (user.auth0Id) {
-        await invalidateCache(`${CACHE_KEYS.USER_STORE_CONSENT}${user.auth0Id}`);
-        console.log(`Invalidated USER_STORE_CONSENT cache for user ${user.auth0Id} (Auth0 ID) due to auto opt-in by store ${req.storeId} in getUserPreferences.`);
-      }
-      // ---- END INVALIDATION ----
     }
 
     // Prepare user preferences
@@ -163,54 +137,9 @@ exports.submitUserData = async function (req, body) {
       });
     }
 
-    // Find user by email
-    const user = await db.collection('users').findOne({ email });
-    if (!user) {
-      return respondWithCode(404, {
-        code: 404,
-        message: 'User not found',
-      });
-    }
-
-    const demoBlock = await blockDemoStoreForRealUsers(db, req.storeId, user);
-    if (demoBlock) return demoBlock;
-
-    // Check user consent
-    if (!user.privacySettings?.dataSharingConsent) {
-      return respondWithCode(403, {
-        code: 403,
-        message: 'User has not provided consent for data sharing',
-      });
-    }
-
-    // Check if user has explicitly opted out from this store
-    const isOptedOut = user.privacySettings?.optOutStores?.includes(req.storeId);
-    if (isOptedOut) {
-      return respondWithCode(403, {
-        code: 403,
-        message: 'No consent: user has opted out from sharing data with this store',
-      });
-    }
-
-    // Check if user has explicitly opted in to this store
-    const isOptedIn = user.privacySettings?.optInStores?.includes(req.storeId);
-
-    // Auto opt-in the user only if not opted out and not already opted in
-    if (!isOptedIn) {
-      await db.collection('users').updateOne(
-        { _id: user._id },
-        {
-          $addToSet: { 'privacySettings.optInStores': req.storeId },
-          $set: { updatedAt: new Date() },
-        },
-      );
-      // ---- ADD INVALIDATION ----
-      if (user.auth0Id) {
-        await invalidateCache(`${CACHE_KEYS.USER_STORE_CONSENT}${user.auth0Id}`);
-        console.log(`Invalidated USER_STORE_CONSENT cache for user ${user.auth0Id} (Auth0 ID) due to auto opt-in by store ${req.storeId} in submitUserData.`);
-      }
-      // ---- END INVALIDATION ----
-    }
+    const access = await checkStoreAccess(db, req.storeId, email);
+    if (access.response) return access.response;
+    const { user } = access;
 
     // Process entries to ensure proper data types
     const processedEntries = entries.map((entry) => {

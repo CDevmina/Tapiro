@@ -320,13 +320,13 @@ export default function ApiDocsPage() {
                   <code className="rounded bg-gray-200 px-1 dark:bg-gray-700">
                     dataSharingConsent
                   </code>{" "}
-                  in Tapiro and has not explicitly opted-out of sharing data
-                  with your specific store. Preference retrieval will result in
-                  a{" "}
+                  in Tapiro and has allowed your store on their dashboard.
+                  Stores start with no access. Both endpoints return a{" "}
                   <code className="rounded bg-gray-200 px-1 dark:bg-gray-700">
                     403 Forbidden
                   </code>{" "}
-                  error if consent is not granted for your store.
+                  error until the user allows your store, and the same 403 if
+                  the email has no Tapiro account.
                 </li>
                 <li>
                   <span className="font-semibold text-gray-800 dark:text-gray-100">
@@ -471,14 +471,9 @@ export default function ApiDocsPage() {
                     <code className="rounded bg-gray-200 px-1 dark:bg-gray-700">
                       403 Forbidden
                     </code>
-                    : User has not consented or has opted out of sharing with
-                    your store.
-                  </li>
-                  <li>
-                    <code className="rounded bg-gray-200 px-1 dark:bg-gray-700">
-                      404 Not Found
-                    </code>
-                    : User not found in Tapiro.
+                    : No consent for your store. Also returned when the user
+                    doesn't exist, so the API can't be used to look up who has
+                    an account.
                   </li>
                 </ul>
               </article>

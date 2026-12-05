@@ -192,6 +192,13 @@ async function main() {
     },
     { upsert: true },
   );
+  // Stores need an explicit opt-in before they can read or send data, so
+  // the demo user allows the demo store, as a real user would on their dashboard
+  const demoStore = await db.collection('stores').findOne({ email: STORE_EMAIL });
+  await db.collection('users').updateOne(
+    { _id: user._id },
+    { $set: { 'privacySettings.optInStores': [demoStore._id.toString()] } },
+  );
   await client.close();
   console.log('Upserted demo user and store in MongoDB');
 
