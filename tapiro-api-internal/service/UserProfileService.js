@@ -87,7 +87,7 @@ exports.updateUserProfile = async function (req, body) {
     }
 
     // --- Phone Number Update in Auth0 ---
-    if (body.phone && body.phone !== tokenUserData.phone_number) { // Use tokenUserData for initial phone
+    if (body.phone && body.phone !== currentUser.phone) {
       try {
         await updateUserPhone(auth0UserId, body.phone);
       } catch (authError) {

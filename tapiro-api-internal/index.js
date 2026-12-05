@@ -4,7 +4,7 @@ const http = require('http');
 const express = require('express'); // Import express
 const oas3Tools = require('oas3-tools');
 const cors = require('cors');
-const { auth, checkJwtAndScope } = require('./middleware/authMiddleware');
+const { checkJwtAndScope } = require('./middleware/authMiddleware');
 const { connectDB } = require('./utils/mongoUtil');
 const { connectRedis } = require('./utils/redisUtil');
 
@@ -23,7 +23,6 @@ const corsOptions = {
 const options = {
   routing: {
     controllers: path.join(__dirname, './controllers'),
-    middlewares: [auth],
   },
   openApiValidator: {
     validateSecurity: {

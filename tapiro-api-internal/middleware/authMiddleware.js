@@ -1,49 +1,26 @@
-const { auth } = require('express-openid-connect');
-const crypto = require('crypto');
-const { getUserData, validateUserScopes} = require('../utils/authUtil');
-
-// Generate a secure random string for the secret
-const generateSecret = () => crypto.randomBytes(32).toString('hex');
-
-// Auth0 config
-const config = {
-  authRequired: false,
-  auth0Logout: true,
-  baseURL: process.env.BASE_URL,
-  clientID: process.env.AUTH0_SPA_CLIENT_ID,
-  issuerBaseURL: process.env.AUTH0_ISSUER_BASE_URL,
-  secret: generateSecret(),
-};
+const { verifyAccessToken, resolveUser, assertScopes } = require('../utils/authUtil');
 
 /**
  * Extract token from authorization header
  */
 const extractToken = (req) => {
-  const token = req.headers.authorization?.split(' ')[1];
-  if (!token) {
+  const [scheme, token] = (req.headers.authorization || '').split(' ');
+  if (scheme !== 'Bearer' || !token) {
     throw new Error('No token provided');
   }
   return token;
 };
 
 /**
- * Combined token validation and scope checking for OpenAPI security handler
- * This relies on Auth0's /userinfo endpoint for validation
+ * OpenAPI security handler: verify the JWT locally, attach the user and
+ * check the scopes the endpoint needs.
  */
-const checkJwtAndScope = async (req, scopes, schema) => {
+const checkJwtAndScope = async (req, scopes) => {
   try {
-    // Extract the token
     const token = extractToken(req);
-    
-    // Use Auth0 /userinfo endpoint to validate token and get user data
-    const userData = await getUserData(token);
-    
-    // Store user data in request for reuse in controllers
-    req.user = userData;
-    
-    // Validate that the user has required scopes
-    await validateUserScopes(token, scopes);
-    
+    const payload = await verifyAccessToken(req);
+    req.user = await resolveUser(token, payload);
+    assertScopes(req.user, scopes);
     return true;
   } catch (error) {
     console.error('Authorization check failed:', error.message);
@@ -51,7 +28,4 @@ const checkJwtAndScope = async (req, scopes, schema) => {
   }
 };
 
-module.exports = {
-  auth: auth(config),
-  checkJwtAndScope
-};
+module.exports = { checkJwtAndScope };
