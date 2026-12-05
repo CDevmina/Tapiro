@@ -92,7 +92,7 @@ export default function ConnectPage() {
     return (
       <Shell>
         <Card>
-          <p className="text-sm font-semibold text-blue-600">
+          <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">
             Connect with Tapiro
           </p>
           <h1 className="font-display mt-2 text-3xl font-bold">
@@ -103,9 +103,7 @@ export default function ConnectPage() {
             Nothing is shared until you say yes.
           </p>
           <button
-            onClick={() =>
-              login({ appState: { returnTo: location.pathname } })
-            }
+            onClick={() => login({ appState: { returnTo: location.pathname } })}
             className="mt-6 w-full rounded-full bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
           >
             Sign in to continue
@@ -229,7 +227,7 @@ export default function ConnectPage() {
             </motion.div>
           ) : (
             <motion.div key="ask" exit={{ opacity: 0, y: -8 }}>
-              <p className="text-sm font-semibold text-blue-600">
+              <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">
                 Connect with Tapiro
               </p>
               <h1 className="font-display mt-2 text-3xl leading-tight font-bold">
@@ -270,9 +268,9 @@ export default function ConnectPage() {
                   </p>
                 )}
                 <p className="mt-4 text-sm text-gray-600 dark:text-gray-300">
-                  Interest scores only. Not your name, phone, age or the list
-                  of things you bought. It can also send Tapiro your purchases
-                  and searches from its own shop so your profile stays current.
+                  Interest scores only. Not your name, phone, age or the list of
+                  things you bought. It can also send Tapiro your purchases and
+                  searches from its own shop so your profile stays current.
                 </p>
               </div>
 

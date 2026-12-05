@@ -8,8 +8,6 @@ import {
   Label,
   TextInput,
   Select,
-  List,
-  ListItem,
   Spinner,
   Alert,
   RangeSlider,
@@ -52,6 +50,8 @@ import {
 } from "../../api/types/data-contracts";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import ErrorDisplay from "../../components/common/ErrorDisplay";
+import { StrengthBar } from "../../components/ui/primitives";
+import { humanize } from "../../components/preferences/labels";
 import countryData from "../../data/countries.json";
 
 // --- Form Types ---
@@ -179,53 +179,46 @@ const DemoInfoCard: React.FC<DemoInfoCardProps> = ({
   const showAnyButton = showVerifyButton || showUnverifyButton;
 
   return (
-    <div className="flex flex-col rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800">
-      <div className="flex flex-grow items-center">
-        <Icon className="mr-3 h-6 w-6 flex-shrink-0 text-blue-600 dark:text-blue-500" />
-        <div className="flex-grow">
-          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+    <div className="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900/60">
+      <div className="flex items-start gap-3">
+        <Icon className="mt-0.5 h-5 w-5 shrink-0 text-blue-700 dark:text-blue-300" />
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
             {label}
           </p>
           {isLoading ? (
             <Spinner size="xs" />
           ) : (
-            <p className="text-sm font-semibold text-gray-900 dark:text-white">
+            <p className="text-sm font-semibold break-words text-gray-900 dark:text-gray-50">
               {value || "Not set"}
-              {isInferred && value && value !== "Not set" && (
-                <span className="ml-1 text-xs font-normal text-yellow-600 dark:text-yellow-400">
-                  (inferred)
-                </span>
-              )}
             </p>
+          )}
+          {isInferred && value && value !== "Not set" && (
+            <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
+              Tapiro's guess
+            </span>
           )}
         </div>
       </div>
-      {/* Buttons section - below the main content */}
       {!isLoading && fieldName && isInferred && showAnyButton && (
-        <div className="mt-2 flex flex-col space-y-2 border-t border-gray-200 pt-2 sm:flex-row sm:justify-end sm:space-y-0 sm:space-x-2 dark:border-gray-700">
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t border-gray-200 pt-2 text-xs font-semibold dark:border-gray-700">
           {showVerifyButton && (
-            <Button
-              size="xs"
-              color="green"
-              outline
+            <button
+              type="button"
               onClick={() => onVerify!(fieldName!, value)}
-              className="w-full sm:w-auto"
+              className="text-mint-700 dark:text-mint-400 inline-flex items-center gap-1 hover:underline"
             >
-              <HiCheck className="mr-1 h-3.5 w-3.5" />
-              Verify
-            </Button>
+              <HiCheck className="h-3.5 w-3.5" /> That's right
+            </button>
           )}
           {showUnverifyButton && (
-            <Button
-              size="xs"
-              color="red"
-              outline
+            <button
+              type="button"
               onClick={() => onUnverify!(fieldName!)}
-              className="w-full sm:w-auto"
+              className="inline-flex items-center gap-1 text-red-700 hover:underline dark:text-red-400"
             >
-              <HiX className="mr-1 h-3.5 w-3.5" />
-              Unverify
-            </Button>
+              <HiX className="h-3.5 w-3.5" /> Remove guess
+            </button>
           )}
         </div>
       )}
@@ -233,7 +226,9 @@ const DemoInfoCard: React.FC<DemoInfoCardProps> = ({
   );
 };
 
-const UserPreferencesPage: React.FC = () => {
+const UserPreferencesPage: React.FC<{ onRetakeQuiz?: () => void }> = ({
+  onRetakeQuiz,
+}) => {
   // --- Data Fetching (Keep existing) ---
   const {
     data: userProfile,
@@ -734,7 +729,7 @@ const UserPreferencesPage: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-12">
+    <div className="pt-2">
       {toastInfo && (
         <Toast className="fixed top-5 right-5 z-50">
           <div
@@ -750,12 +745,9 @@ const UserPreferencesPage: React.FC = () => {
           <ToastToggle onDismiss={() => setToastInfo(null)} />
         </Toast>
       )}
-      <h2 className="mb-8 text-3xl font-bold text-gray-900 dark:text-white">
-        Manage Your Profile & Interests
-      </h2>
 
       {/* wrap both cards in a grid */}
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-6 pt-2 lg:grid-cols-3">
         {/* --- Demographics Section (Left) */}
         <Card className="lg:col-span-1">
           <div className="flex items-center justify-between">
@@ -1132,14 +1124,21 @@ const UserPreferencesPage: React.FC = () => {
               <HiSparkles className="mr-2 h-5 w-5" />
               Your Interests
             </h3>
-            <Button
-              color="blue"
-              size="sm"
-              onClick={openAddModal}
-              disabled={isMutating}
-            >
-              <HiPlus className="mr-1 h-4 w-4" /> Add Interest
-            </Button>
+            <div className="flex flex-wrap justify-end gap-2">
+              {onRetakeQuiz && (
+                <Button
+                  color="alternative"
+                  size="sm"
+                  onClick={onRetakeQuiz}
+                  disabled={isMutating}
+                >
+                  <HiSparkles className="mr-1 h-4 w-4" /> Retake quiz
+                </Button>
+              )}
+              <Button size="sm" onClick={openAddModal} disabled={isMutating}>
+                <HiPlus className="mr-1 h-4 w-4" /> Add one
+              </Button>
+            </div>
           </div>
           {updatePreferencesError && (
             <Alert color="failure" icon={HiInformationCircle} className="mt-4">
@@ -1147,78 +1146,96 @@ const UserPreferencesPage: React.FC = () => {
             </Alert>
           )}
           {isUpdatingPreferences && !showPreferenceModal && (
-            <div className="my-4 flex items-center justify-center text-sm text-gray-500 dark:text-gray-400">
+            <div className="my-4 flex items-center justify-center text-sm text-gray-600 dark:text-gray-400">
               <Spinner size="sm" /> <span className="ml-2">Saving...</span>
             </div>
           )}
           <div className="mt-4">
             {preferencesData?.preferences &&
             preferencesData.preferences.length > 0 ? (
-              <List unstyled>
-                {preferencesData.preferences.map((pref, index) => {
-                  const categoryName =
-                    categoryMap.get(pref.category)?.name || pref.category;
-                  const attributeEntries = Object.entries(
-                    pref.attributes || {},
-                  );
-
-                  return (
-                    <ListItem
-                      key={index}
-                      className="mb-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-semibold text-gray-900 dark:text-white">
-                            {categoryName}
-                          </p>
-                          <p className="text-sm text-gray-500 dark:text-gray-400">
-                            Score:{" "}
-                            {pref.score !== null && pref.score !== undefined
-                              ? `${Math.round(pref.score * 100)}%`
-                              : "N/A"}
-                          </p>
-                          {attributeEntries.length > 0 && (
-                            <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                              Attributes:{" "}
-                              {attributeEntries
-                                .map(([attrKey, valueObj]) => {
-                                  // Get the first key (value) from the inner object
-                                  const attrValue = Object.keys(valueObj)[0];
-                                  return `${attrKey}: ${attrValue}`;
-                                })
-                                .join(", ")}
+              <ul className="space-y-3">
+                {[...preferencesData.preferences]
+                  .map((pref, index) => ({ pref, index }))
+                  .sort((x, y) => y.pref.score - x.pref.score)
+                  .map(({ pref, index }) => {
+                    const categoryName =
+                      categoryMap.get(pref.category)?.name || pref.category;
+                    const chips = Object.entries(
+                      (pref.attributes || {}) as Record<
+                        string,
+                        Record<string, number>
+                      >,
+                    ).flatMap(([k, vals]) =>
+                      Object.keys(vals || {}).map((v) => humanize(k, v)),
+                    );
+                    return (
+                      <li
+                        key={`${pref.category}-${index}`}
+                        className="rounded-xl border border-gray-200 p-4 dark:border-gray-700"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-baseline justify-between gap-3">
+                              <p className="font-semibold text-gray-900 dark:text-gray-50">
+                                {categoryName}
+                              </p>
+                              <span className="text-sm text-gray-600 dark:text-gray-400">
+                                {Math.round((pref.score ?? 0) * 100)}%
+                              </span>
                             </div>
-                          )}
+                            <StrengthBar
+                              value={pref.score ?? 0}
+                              className="mt-2"
+                            />
+                            {chips.length > 0 && (
+                              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                                {chips.map((c) => (
+                                  <span
+                                    key={c}
+                                    className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-700 dark:text-gray-100"
+                                  >
+                                    {c}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex shrink-0 gap-1">
+                            <button
+                              type="button"
+                              aria-label={`Edit ${categoryName}`}
+                              onClick={() => openEditModal(index)}
+                              disabled={isMutating}
+                              className="rounded-lg p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
+                            >
+                              <HiPencil className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Remove ${categoryName}`}
+                              onClick={() => handleRemovePreference(index)}
+                              disabled={isMutating}
+                              className="rounded-lg p-2 text-gray-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50 dark:text-gray-300 dark:hover:bg-red-950/50 dark:hover:text-red-300"
+                            >
+                              <HiTrash className="h-4 w-4" />
+                            </button>
+                          </div>
                         </div>
-                        <div className="flex space-x-2">
-                          <Button
-                            color="light"
-                            size="xs"
-                            onClick={() => openEditModal(index)}
-                            disabled={isMutating}
-                          >
-                            <HiPencil />
-                          </Button>
-                          <Button
-                            color="red"
-                            size="xs"
-                            outline
-                            onClick={() => handleRemovePreference(index)}
-                            disabled={isMutating}
-                          >
-                            <HiTrash />
-                          </Button>
-                        </div>
-                      </div>
-                    </ListItem>
-                  );
-                })}
-              </List>
+                      </li>
+                    );
+                  })}
+              </ul>
             ) : (
-              <p className="text-center text-gray-500 dark:text-gray-400">
-                You haven't added any interests yet.
-              </p>
+              <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center dark:border-gray-600">
+                <p className="text-gray-700 dark:text-gray-300">
+                  You haven't added any interests yet.
+                </p>
+                {onRetakeQuiz && (
+                  <Button className="mx-auto mt-4" onClick={onRetakeQuiz}>
+                    Take the 1-minute quiz
+                  </Button>
+                )}
+              </div>
             )}
           </div>
         </Card>
@@ -1350,7 +1367,7 @@ const UserPreferencesPage: React.FC = () => {
                   </div>
                 )}
               />
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
                 How interested are you in this category? (0 = Not at all, 100 =
                 Very interested)
               </p>

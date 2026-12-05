@@ -222,7 +222,7 @@ export function ApiKeyManagement() {
           className="py-4"
         />
       ) : !apiKeysData || apiKeysData.length === 0 ? (
-        <p className="py-4 text-center text-gray-500 dark:text-gray-400">
+        <p className="py-4 text-center text-gray-600 dark:text-gray-400">
           No API keys generated yet.
         </p>
       ) : (
@@ -307,7 +307,7 @@ export function ApiKeyManagement() {
                 won't be able to see it again!
               </Alert>
               <div className="space-y-1">
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-600 dark:text-gray-400">
                   Key Name:{" "}
                   <span className="font-medium text-gray-900 dark:text-white">
                     {generatedApiKey.name || (
@@ -315,7 +315,7 @@ export function ApiKeyManagement() {
                     )}
                   </span>
                 </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-600 dark:text-gray-400">
                   Key Prefix:{" "}
                   <span className="font-mono text-gray-900 dark:text-white">
                     {generatedApiKey.prefix}...
@@ -432,7 +432,7 @@ export function ApiKeyManagement() {
         <ModalBody className="dark:bg-gray-800">
           <div className="text-center">
             <HiExclamation className="mx-auto mb-4 h-14 w-14 text-red-500 dark:text-red-400" />
-            <h3 className="mb-5 text-lg font-normal text-gray-500 dark:text-gray-400">
+            <h3 className="mb-5 text-lg font-normal text-gray-600 dark:text-gray-400">
               Are you sure you want to revoke this API key?
             </h3>
             {/* Display key details - Improved UI */}
@@ -458,7 +458,7 @@ export function ApiKeyManagement() {
                 </div>
               </div>
             )}
-            <p className="mb-5 text-sm text-gray-500 dark:text-gray-400">
+            <p className="mb-5 text-sm text-gray-600 dark:text-gray-400">
               This key will immediately stop working and cannot be reactivated.
             </p>
             <div className="flex justify-center gap-4">
