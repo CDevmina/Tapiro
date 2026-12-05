@@ -20,3 +20,12 @@ module.exports.submitUserData = function submitUserData(req, res, next, body) {
       utils.writeJson(res, response);
     });
 };
+module.exports.getCurrentStore = function getCurrentStore(req, res, next) {
+  StoreOperations.getCurrentStore(req)
+    .then((response) => {
+      utils.writeJson(res, response);
+    })
+    .catch((response) => {
+      utils.writeJson(res, response);
+    });
+};

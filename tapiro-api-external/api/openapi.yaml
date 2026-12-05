@@ -109,8 +109,43 @@ paths:
           $ref: "#/components/responses/InternalServerError"
       x-swagger-router-controller: StoreOperations
 
+  /store:
+    get:
+      tags: [Data Retrieval]
+      summary: Get the store this API key belongs to
+      description: >
+        Returns your store ID, name and the Connect with Tapiro link. Send a
+        shopper to connectUrl so they can allow your store to see their
+        preferences.
+      operationId: getCurrentStore
+      security:
+        - apiKey: []
+      responses:
+        "200":
+          description: The store that owns this API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoreInfo"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+      x-swagger-router-controller: StoreOperations
+
 components:
   schemas:
+    StoreInfo:
+      type: object
+      properties:
+        storeId:
+          type: string
+        name:
+          type: string
+        connectUrl:
+          type: string
+          nullable: true
+          description: Tapiro page where a shopper can allow this store. Null if TAPIRO_WEB_URL is not configured.
     UserData:
       type: object
       required:

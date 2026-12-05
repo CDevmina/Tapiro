@@ -78,3 +78,7 @@ Requires a valid API key in the `X-API-Key` header. See [Authentication Guide](.
 - **Caching:** Consider caching preference responses on your end for a reasonable duration (e.g., minutes to hours) to reduce API calls, but be mindful of the `updatedAt` timestamp if freshness is critical. Tapiro may also employ server-side caching.
 - **Use Preferences:** Use the retrieved scores and attribute preferences to tailor advertising, recommendations, or other user experiences.
 ````
+
+## Asking a shopper for access
+
+Stores start with no access to anyone. Call `GET /store` with your API key to get your store ID and `connectUrl`, a Tapiro page where a shopper signs in, sees exactly what you'd receive (their interest scores, nothing else) and allows or declines your store. Link to it from your site, for example next to a personalised section that's currently showing defaults because of a 403. The same link is on the Overview tab of the store dashboard.

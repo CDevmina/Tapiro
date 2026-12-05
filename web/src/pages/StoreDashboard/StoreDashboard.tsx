@@ -1,4 +1,4 @@
-import { useMemo } from "react"; // Removed useState, useEffect
+import { useMemo, useState } from "react";
 import {
   Card,
   Tabs,
@@ -44,7 +44,14 @@ export default function StoreDashboard() {
     return apiKeysData?.filter((key) => key.status === "active").length || 0;
   }, [apiKeysData]);
 
-  // --- Removed State and Handlers for Keys/Usage ---
+  // The profile comes straight from Mongo, so the ID is in _id
+  const storeId =
+    (storeProfile as { _id?: string } | undefined)?._id ||
+    storeProfile?.storeId;
+  const connectUrl = storeId
+    ? `${window.location.origin}/connect/${storeId}`
+    : null;
+  const [copied, setCopied] = useState(false);
 
   // --- Loading and Error States (Combined for initial load) ---
   const isLoading = profileLoading || keysLoading;
@@ -107,7 +114,35 @@ export default function StoreDashboard() {
                 </Button>
               </Link>
             </Card>
-            {/* Add more overview widgets later */}
+            {connectUrl && (
+              <Card>
+                <h4 className="text-lg font-medium text-gray-900 dark:text-white">
+                  Your Connect with Tapiro link
+                </h4>
+                <p className="text-gray-700 dark:text-gray-400">
+                  Shoppers have to allow your store before the API returns
+                  their preferences. Link to this page from your site so they
+                  can do it in one click. It's also returned by{" "}
+                  <code>GET /store</code> on the Store API.
+                </p>
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                  <code className="flex-1 truncate rounded-lg bg-gray-100 px-3 py-2 text-sm dark:bg-gray-700">
+                    {connectUrl}
+                  </code>
+                  <Button
+                    color="blue"
+                    size="sm"
+                    onClick={() => {
+                      navigator.clipboard.writeText(connectUrl);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 2000);
+                    }}
+                  >
+                    {copied ? "Copied" : "Copy link"}
+                  </Button>
+                </div>
+              </Card>
+            )}
           </div>
         </TabItem>
 
