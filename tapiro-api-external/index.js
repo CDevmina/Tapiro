@@ -67,6 +67,8 @@ connectDB()
   })
   .catch((err) => {
     console.error('Startup error:', err);
+    // Exit so the container restarts instead of idling without a server
+    process.exit(1);
   });
 
 module.exports = app;
