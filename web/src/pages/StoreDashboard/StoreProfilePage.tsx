@@ -181,7 +181,13 @@ export default function StoreProfilePage() {
   }
 
   return (
-    <div className="relative container mx-auto p-4">
+    <div className="relative mx-auto w-full max-w-3xl px-4 pt-6 pb-16 sm:px-6">
+      <h1 className="font-display text-3xl font-bold text-gray-900 dark:text-gray-50">
+        Store settings
+      </h1>
+      <p className="mt-1 mb-6 text-gray-700 dark:text-gray-300">
+        Your store details, sign-in and plan.
+      </p>
       {/* Success Toast */}
       {showSuccessToast && (
         <Toast className="absolute top-5 right-5 z-50">
@@ -361,10 +367,10 @@ export default function StoreProfilePage() {
         <ModalBody>
           <div className="text-center">
             <HiExclamation className="mx-auto mb-4 h-14 w-14 text-red-600 dark:text-red-600" />
-            <h3 className="mb-5 text-lg font-normal text-gray-500 dark:text-gray-400">
+            <h3 className="mb-5 text-lg font-normal text-gray-600 dark:text-gray-400">
               Are you sure you want to permanently delete your store account?
             </h3>
-            <p className="mb-5 text-sm text-gray-500 dark:text-gray-400">
+            <p className="mb-5 text-sm text-gray-600 dark:text-gray-400">
               All associated data, including API keys and usage history, will be
               lost. This action cannot be undone.
             </p>

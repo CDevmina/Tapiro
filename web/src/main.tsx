@@ -1,4 +1,5 @@
-import { initThemeMode } from "flowbite-react";
+import { initThemeMode, ThemeProvider } from "flowbite-react";
+import { tapiroTheme } from "./theme";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
@@ -89,9 +90,11 @@ const router = createBrowserRouter([
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <MotionConfig reducedMotion="user">
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
+      <ThemeProvider theme={tapiroTheme}>
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </ThemeProvider>
     </MotionConfig>
   </StrictMode>,
 );

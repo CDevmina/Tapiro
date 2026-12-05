@@ -1,122 +1,114 @@
 import { useForm, SubmitHandler } from "react-hook-form";
-import { Button, HelperText, Label, TextInput } from "flowbite-react"; // Import Label and TextInput
 import { StoreCreate } from "../../api/types/data-contracts";
-import LoadingSpinner from "../common/LoadingSpinner";
+import {
+  cx,
+  fieldError,
+  fieldHint,
+  fieldLabel,
+  inputBad,
+  inputBase,
+  inputOk,
+  primaryBtn,
+} from "../ui/styles";
 
 interface StoreRegistrationFormProps {
   onSubmit: (storeData: StoreCreate) => void;
   isLoading: boolean;
 }
 
-// Define form data type
 type StoreRegistrationFormData = {
   name: string;
-  address?: string; // Address is optional based on current setup
+  address?: string;
 };
 
 export function StoreRegistrationForm({
   onSubmit,
   isLoading,
 }: StoreRegistrationFormProps) {
-  // Initialize react-hook-form
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
-  } = useForm<StoreRegistrationFormData>();
+  } = useForm<StoreRegistrationFormData>({ mode: "onBlur" });
 
-  // Use the handleSubmit from react-hook-form
+  const name = watch("name");
+
   const handleFormSubmit: SubmitHandler<StoreRegistrationFormData> = (data) => {
-    const storeData: StoreCreate = {
-      name: data.name,
-      address: data.address || "", // Ensure address is string or empty string
+    onSubmit({
+      name: data.name.trim(),
+      address: data.address?.trim() || "",
       webhooks: [],
-    };
-    onSubmit(storeData);
+    });
   };
 
   return (
-    // Use the handleSubmit from react-hook-form
-    <form className="space-y-6" onSubmit={handleSubmit(handleFormSubmit)}>
-      <h3 className="text-center text-xl font-medium text-gray-900 dark:text-white">
-        Complete Store Registration
-      </h3>
-
-      {/* Store Name */}
+    <form
+      className="space-y-6"
+      onSubmit={handleSubmit(handleFormSubmit)}
+      noValidate
+    >
       <div>
-        <div className="mb-2 block">
-          <Label
-            htmlFor="store-name"
-            color={errors.name ? "failure" : "default"}
-          >
-            Store Name
-          </Label>
-        </div>
-        <TextInput
+        <label htmlFor="store-name" className={fieldLabel}>
+          Store name
+        </label>
+        <input
           id="store-name"
-          placeholder="Enter your store name"
-          color={errors.name ? "failure" : "gray"}
-          required
+          autoFocus
+          placeholder="Mercato"
+          aria-invalid={!!errors.name}
+          className={cx(inputBase, errors.name ? inputBad : inputOk)}
           {...register("name", {
-            required: "Store name is required",
-            minLength: {
-              value: 2,
-              message: "Name must be at least 2 characters",
-            },
-            maxLength: {
-              value: 100,
-              message: "Name cannot exceed 100 characters",
-            },
+            required: "Your store needs a name.",
+            minLength: { value: 2, message: "Use at least 2 characters." },
+            maxLength: { value: 100, message: "Keep it under 100 characters." },
           })}
         />
-        {errors.name && (
-          <HelperText color="failure" className="mt-1">
-            {errors.name.message}
-          </HelperText>
-        )}
+        <p className={errors.name ? fieldError : fieldHint}>
+          {errors.name?.message ||
+            "Shoppers see this when you ask for access, so use the name they know."}
+        </p>
       </div>
 
-      {/* Store Address */}
       <div>
-        <div className="mb-2 block">
-          <Label
-            htmlFor="store-address"
-            color={errors.address ? "failure" : "default"}
-          >
-            Store Address (Optional)
-          </Label>
-        </div>
-        <TextInput
+        <label htmlFor="store-address" className={fieldLabel}>
+          Address{" "}
+          <span className="font-normal text-gray-600 dark:text-gray-400">
+            (optional)
+          </span>
+        </label>
+        <input
           id="store-address"
-          placeholder="Enter your store address"
-          color={errors.address ? "failure" : "gray"}
+          placeholder="12 Galle Road, Colombo"
+          autoComplete="street-address"
+          aria-invalid={!!errors.address}
+          className={cx(inputBase, errors.address ? inputBad : inputOk)}
           {...register("address", {
-            maxLength: {
-              value: 200,
-              message: "Address cannot exceed 200 characters",
-            },
+            maxLength: { value: 200, message: "Keep it under 200 characters." },
           })}
         />
         {errors.address && (
-          <HelperText color="failure" className="mt-1">
-            {errors.address.message}
-          </HelperText>
-        )}
-        {!errors.address && (
-          <HelperText color="gray" className="mt-1">
-            Optional: Provide a physical or primary business address.
-          </HelperText>
+          <p className={fieldError}>{errors.address.message}</p>
         )}
       </div>
 
-      <div className="flex justify-center pt-2">
-        {isLoading ? (
-          <LoadingSpinner size="md" className="py-2" />
-        ) : (
-          <Button type="submit" disabled={isLoading} size="lg">
-            Complete Registration
-          </Button>
-        )}
+      <div className="rounded-xl bg-gray-100 p-4 text-sm text-gray-700 dark:bg-gray-900 dark:text-gray-300">
+        <p className="font-semibold text-gray-900 dark:text-gray-50">
+          How shoppers will see you
+        </p>
+        <p className="mt-1">
+          "<span className="font-semibold">{name?.trim() || "Your store"}</span>{" "}
+          wants to personalise your shopping. Allow it to read your interests?"
+        </p>
+      </div>
+
+      <div className="flex flex-col items-stretch gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-700">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          Next you'll create your first API key.
+        </p>
+        <button type="submit" className={primaryBtn} disabled={isLoading}>
+          {isLoading ? "Setting up your store..." : "Create my store"}
+        </button>
       </div>
     </form>
   );

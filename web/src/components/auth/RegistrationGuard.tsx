@@ -3,7 +3,7 @@ import React from "react";
 import { useAuth } from "../../hooks/useAuth";
 import { useRegistrationStatus } from "../../hooks/useRegistrationStatus";
 import LoadingSpinner from "../common/LoadingSpinner";
-import { RegistrationCompletionModal } from "./RegistrationCompletionModal";
+import { OnboardingFlow } from "./OnboardingFlow";
 
 interface RegistrationGuardProps {
   children: React.ReactNode;
@@ -29,10 +29,10 @@ export const RegistrationGuard: React.FC<RegistrationGuardProps> = ({
     );
   }
 
-  // If authenticated but registration is needed, show the modal
+  // If authenticated but registration is needed, show sign-up instead of the page
   // Ensure we don't show modal if registration is already complete but status hook might be lagging
   if (isAuthenticated && shouldShowRegistration && !registrationIsComplete) {
-    return <RegistrationCompletionModal />;
+    return <OnboardingFlow />;
   }
 
   // Otherwise, render the actual page content
