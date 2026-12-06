@@ -223,13 +223,13 @@ export function ApiUsageDashboard() {
           </Alert>
         ) : // Add a specific check for when no key is selected (stats are undefined but not loading/error)
         !usageFilters.keyId ? (
-          <p className="py-4 text-center text-gray-500 dark:text-gray-400">
+          <p className="py-4 text-center text-gray-600 dark:text-gray-400">
             Select an API key from the filter above to view its usage
             statistics.
           </p>
         ) : // Original check for no data *after* a key was selected and the query ran
         !usageStats || usageStats.totalRequests === 0 ? (
-          <p className="py-4 text-center text-gray-500 dark:text-gray-400">
+          <p className="py-4 text-center text-gray-600 dark:text-gray-400">
             No usage data found for the selected key and date range.
           </p>
         ) : (
@@ -323,7 +323,7 @@ export function ApiUsageDashboard() {
             Failed to load detailed logs: {usageLogError.message}
           </Alert>
         ) : !usageLogData?.logs || usageLogData.logs.length === 0 ? (
-          <p className="py-4 text-center text-gray-500 dark:text-gray-400">
+          <p className="py-4 text-center text-gray-600 dark:text-gray-400">
             No detailed logs found for the selected filters.
           </p>
         ) : (

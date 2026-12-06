@@ -171,7 +171,7 @@ const UserDataSharingPage: React.FC = () => {
   const isMutating = isOptingIn || isOptingOut;
 
   return (
-    <div className="container mx-auto px-4 py-12">
+    <div className="pt-2">
       {toastInfo && (
         <Toast className="fixed top-5 right-5 z-50">
           <div
@@ -187,29 +187,24 @@ const UserDataSharingPage: React.FC = () => {
           <ToastToggle onDismiss={() => setToastInfo(null)} />
         </Toast>
       )}
-      <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">
-        Control Data Sharing
-      </h2>
-
-      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
         {/* Opt-In List (Existing) */}
         <Card>
           <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-            Stores You Share Data With{" "}
-            <span className="text-green-600 dark:text-green-500">(Opt-In)</span>
+            Allowed
           </h3>
           <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-            These stores can access your anonymized preference data based on
-            your profile settings.
+            These stores can read your interests through the Store API, as long
+            as sharing is switched on in Privacy.
           </p>
           {consentLists?.optInStores && consentLists.optInStores.length > 0 ? (
             <List unstyled className="space-y-2">
               {consentLists.optInStores.map((storeId) => (
                 <ListItem
                   key={storeId}
-                  className="flex items-center justify-between rounded-lg border p-3 dark:border-gray-700"
+                  className="flex items-center justify-between rounded-xl border border-gray-200 p-3 dark:border-gray-700"
                 >
-                  <span className="text-gray-800 dark:text-gray-200">
+                  <span className="font-medium text-gray-900 dark:text-gray-50">
                     {storeNameMap.get(storeId) || `Store ID: ${storeId}`}
                   </span>
                   <Button
@@ -223,18 +218,18 @@ const UserDataSharingPage: React.FC = () => {
                     {isOptingOut && optOutVariables === storeId ? (
                       <>
                         <Spinner size="xs" className="mr-2" />
-                        Opting Out...
+                        Blocking...
                       </>
                     ) : (
-                      "Opt-Out"
+                      "Block"
                     )}
                   </Button>
                 </ListItem>
               ))}
             </List>
           ) : (
-            <p className="text-gray-500 dark:text-gray-400">
-              You are not currently sharing data with any stores.
+            <p className="text-sm text-gray-700 dark:text-gray-300">
+              No store can read your profile right now.
             </p>
           )}
         </Card>
@@ -242,11 +237,10 @@ const UserDataSharingPage: React.FC = () => {
         {/* Opt-Out List (Existing) */}
         <Card>
           <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-            Stores You Don't Share Data With{" "}
-            <span className="text-red-600 dark:text-red-500">(Opt-Out)</span>
+            Blocked
           </h3>
           <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-            These stores cannot access your preference data.
+            These stores get a "no consent" answer every time they ask.
           </p>
           {consentLists?.optOutStores &&
           consentLists.optOutStores.length > 0 ? (
@@ -254,9 +248,9 @@ const UserDataSharingPage: React.FC = () => {
               {consentLists.optOutStores.map((storeId) => (
                 <ListItem
                   key={storeId}
-                  className="flex items-center justify-between rounded-lg border p-3 dark:border-gray-700"
+                  className="flex items-center justify-between rounded-xl border border-gray-200 p-3 dark:border-gray-700"
                 >
-                  <span className="text-gray-800 dark:text-gray-200">
+                  <span className="font-medium text-gray-900 dark:text-gray-50">
                     {storeNameMap.get(storeId) || `Store ID: ${storeId}`}
                   </span>
                   <Button
@@ -270,32 +264,32 @@ const UserDataSharingPage: React.FC = () => {
                     {isOptingIn && optInVariables === storeId ? (
                       <>
                         <Spinner size="xs" className="mr-2" />
-                        Opting In...
+                        Allowing...
                       </>
                     ) : (
-                      "Opt-In"
+                      "Allow"
                     )}
                   </Button>
                 </ListItem>
               ))}
             </List>
           ) : (
-            <p className="text-gray-500 dark:text-gray-400">
-              You haven't opted out of any specific stores yet.
+            <p className="text-sm text-gray-700 dark:text-gray-300">
+              You haven't blocked any stores.
             </p>
           )}
         </Card>
       </div>
 
       {/* --- Search Stores Section (Uncommented and Implemented) --- */}
-      <Card className="mt-8">
+      <Card className="mt-6">
         <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-          Find Other Stores
+          Find a store
         </h3>
         <div className="my-4">
           <TextInput
             icon={HiOutlineSearch}
-            placeholder="Search for a store name (min 2 chars)..."
+            placeholder="Type at least 2 letters of a store name"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)} // Update search term state
           />
@@ -327,9 +321,9 @@ const UserDataSharingPage: React.FC = () => {
               {filteredSearchResults.map((store) => (
                 <ListItem
                   key={store.storeId}
-                  className="flex items-center justify-between rounded-lg border p-3 dark:border-gray-700"
+                  className="flex items-center justify-between rounded-xl border border-gray-200 p-3 dark:border-gray-700"
                 >
-                  <span className="text-gray-800 dark:text-gray-200">
+                  <span className="font-medium text-gray-900 dark:text-gray-50">
                     {store.name}
                   </span>
                   {/* Only show Opt-In button for search results */}
@@ -344,10 +338,10 @@ const UserDataSharingPage: React.FC = () => {
                     {isOptingIn && optInVariables === store.storeId ? (
                       <>
                         <Spinner size="xs" className="mr-2" />
-                        Opting In...
+                        Allowing...
                       </>
                     ) : (
-                      "Opt-In"
+                      "Allow"
                     )}
                   </Button>
                 </ListItem>
@@ -360,7 +354,7 @@ const UserDataSharingPage: React.FC = () => {
           !searchError &&
           searchTerm.length >= 2 && // Only show message if search term is long enough
           (!filteredSearchResults || filteredSearchResults.length === 0) && (
-            <p className="py-4 text-center text-gray-500 dark:text-gray-400">
+            <p className="py-4 text-center text-gray-600 dark:text-gray-400">
               No new stores found matching "{searchTerm}".
             </p>
           )}

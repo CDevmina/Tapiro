@@ -26,16 +26,6 @@ import {
   ListItem, // Added ListItem for modal details
 } from "flowbite-react";
 import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-} from "recharts";
-import {
   HiCalendar,
   HiOutlineSearch,
   HiChevronLeft,
@@ -49,7 +39,6 @@ import {
 } from "react-icons/hi";
 import {
   useRecentUserData,
-  useSpendingAnalytics,
   useDeleteUserDataHistory,
 } from "../../api/hooks/useUserHooks";
 import { useLookupStores } from "../../api/hooks/useStoreHooks";
@@ -58,7 +47,6 @@ import ErrorDisplay from "../../components/common/ErrorDisplay";
 import {
   RecentUserDataEntry,
   StoreBasicInfo,
-  MonthlySpendingItem,
   GetRecentUserDataParams,
   PurchaseItem,
   PurchaseEntry,
@@ -88,42 +76,15 @@ const formatCurrency = (value: number | undefined | null) => {
   }).format(value);
 };
 
-const formatMonth = (monthString: string) => {
-  try {
-    const [year, month] = monthString.split("-");
-    const date = new Date(parseInt(year), parseInt(month) - 1);
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-    });
-  } catch {
-    return monthString;
-  }
-};
-
 const formatDateToISO = (date: Date | null | undefined): string | undefined => {
   if (!date) return undefined;
   return date.toISOString().split("T")[0];
 };
 
-const LINE_COLORS = [
-  "#0088FE",
-  "#00C49F",
-  "#FFBB28",
-  "#FF8042",
-  "#8884D8",
-  "#82CA9D",
-  "#FF5733",
-  "#C70039",
-  "#900C3F",
-  "#581845",
-];
 // --- End Helper Functions ---
 
 const UserAnalyticsPage: React.FC = () => {
   // --- State for Filters ---
-  const [spendingStartDate, setSpendingStartDate] = useState<Date | null>(null);
-  const [spendingEndDate, setSpendingEndDate] = useState<Date | null>(null);
   const [activityStartDate, setActivityStartDate] = useState<Date | null>(null);
   const [activityEndDate, setActivityEndDate] = useState<Date | null>(null);
   const [activityDataType, setActivityDataType] =
@@ -148,15 +109,6 @@ const UserAnalyticsPage: React.FC = () => {
     useState<RecentUserDataEntry | null>(null);
 
   // --- Data Fetching ---
-  const {
-    data: spendingData,
-    isLoading: spendingLoading,
-    error: spendingError,
-  } = useSpendingAnalytics({
-    startDate: formatDateToISO(spendingStartDate),
-    endDate: formatDateToISO(spendingEndDate),
-  });
-
   const activityParams: GetRecentUserDataParams = useMemo(
     () => ({
       limit: activityLimit,
@@ -209,39 +161,7 @@ const UserAnalyticsPage: React.FC = () => {
     return map;
   }, [storeDetails]);
 
-  const { lineChartData, categories } = useMemo(() => {
-    if (!spendingData) return { lineChartData: [], categories: [] };
-    const allCategories = new Set<string>();
-    const dataMap = new Map<string, Record<string, number | string>>();
-    spendingData.forEach((monthlyItem: MonthlySpendingItem) => {
-      const monthData: Record<string, number | string> = {
-        month: monthlyItem.month,
-      };
-      Object.entries(monthlyItem.spending).forEach(([category, amount]) => {
-        allCategories.add(category);
-        monthData[category] = amount;
-      });
-      dataMap.set(monthlyItem.month, monthData);
-    });
-    const processedData = spendingData.map((item: MonthlySpendingItem) => {
-      const monthEntry = dataMap.get(item.month) || { month: item.month };
-      allCategories.forEach((cat) => {
-        if (!(cat in monthEntry)) monthEntry[cat] = 0;
-      });
-      return monthEntry;
-    });
-    return {
-      lineChartData: processedData,
-      categories: Array.from(allCategories).sort(),
-    };
-  }, [spendingData]);
-
   // --- Handlers (Keep existing) ---
-  const clearSpendingDates = () => {
-    setSpendingStartDate(null);
-    setSpendingEndDate(null);
-  };
-
   const clearActivityFilters = () => {
     setActivityStartDate(null);
     setActivityEndDate(null);
@@ -333,14 +253,14 @@ const UserAnalyticsPage: React.FC = () => {
   };
 
   // --- Render Logic ---
-  const isLoading = spendingLoading || activityLoading || storesLoading;
+  const isLoading = activityLoading || storesLoading;
 
-  if (isLoading && !spendingData && !activityData) {
+  if (isLoading && !activityData) {
     return <LoadingSpinner message="Loading analytics data..." />;
   }
 
   return (
-    <div className="container mx-auto space-y-8 px-4 py-12">
+    <div className="space-y-6 pt-2">
       {toast && (
         <Toast className="fixed top-5 right-5 z-50">
           {toast.type === "success" ? (
@@ -352,89 +272,6 @@ const UserAnalyticsPage: React.FC = () => {
           <ToastToggle onDismiss={() => setToast(null)} />
         </Toast>
       )}
-
-      <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
-        Your Data Insights
-      </h2>
-
-      {/* --- Spending Overview Section (Keep existing) --- */}
-      <Card>
-        <h3 className="mb-4 text-xl font-semibold text-gray-900 dark:text-white">
-          Spending Overview
-        </h3>
-        {/* Date Filters */}
-        <div className="mb-6 flex flex-wrap items-center gap-4">
-          <Datepicker
-            icon={HiCalendar}
-            value={spendingStartDate ?? undefined}
-            onChange={(date: Date | null) => setSpendingStartDate(date)}
-            maxDate={spendingEndDate || undefined}
-            placeholder="Start Date"
-          />
-          <Datepicker
-            icon={HiCalendar}
-            value={spendingEndDate ?? undefined}
-            onChange={(date: Date | null) => setSpendingEndDate(date)}
-            minDate={spendingStartDate || undefined}
-            placeholder="End Date"
-          />
-          {(spendingStartDate || spendingEndDate) && (
-            <Button size="sm" color="blue" outline onClick={clearSpendingDates}>
-              Clear Dates
-            </Button>
-          )}
-        </div>
-
-        {/* Chart */}
-        {spendingError ? (
-          <ErrorDisplay
-            title="Spending Chart Error"
-            error={spendingError}
-            className="py-4"
-          />
-        ) : spendingLoading ? (
-          <div className="flex h-[300px] items-center justify-center">
-            <Spinner size="lg" />
-          </div>
-        ) : !lineChartData || lineChartData.length === 0 ? (
-          <p className="py-4 text-gray-500 dark:text-gray-400">
-            No spending data available
-            {spendingStartDate || spendingEndDate ? " for this period" : " yet"}
-            .
-          </p>
-        ) : (
-          <div style={{ width: "100%", height: 350 }}>
-            <ResponsiveContainer>
-              <LineChart
-                data={lineChartData}
-                margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" tickFormatter={formatMonth} />
-                <YAxis
-                  tickFormatter={(value) => formatCurrency(value as number)}
-                />
-                <Tooltip
-                  formatter={(value: number) => formatCurrency(value)}
-                  labelFormatter={formatMonth}
-                />
-                <Legend />
-                {categories.map((category, index) => (
-                  <Line
-                    key={category}
-                    type="monotone"
-                    dataKey={category}
-                    stroke={LINE_COLORS[index % LINE_COLORS.length]}
-                    strokeWidth={2}
-                    dot={false}
-                    activeDot={{ r: 6 }}
-                  />
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        )}
-      </Card>
 
       {/* --- Recent Activity Section --- */}
       <Card>
@@ -563,7 +400,7 @@ const UserAnalyticsPage: React.FC = () => {
             <Spinner size="lg" />
           </div>
         ) : !activityData || activityData.length === 0 ? (
-          <p className="py-4 text-gray-500 dark:text-gray-400">
+          <p className="py-4 text-gray-600 dark:text-gray-400">
             No activity found matching your filters.
           </p>
         ) : (
@@ -712,7 +549,7 @@ const UserAnalyticsPage: React.FC = () => {
         <ModalBody>
           <div className="text-center">
             <HiExclamation className="mx-auto mb-4 h-14 w-14 text-red-600 dark:text-red-600" />
-            <h3 className="mb-5 text-lg font-normal text-gray-500 dark:text-gray-400">
+            <h3 className="mb-5 text-lg font-normal text-gray-600 dark:text-gray-400">
               Are you sure you want to delete this data?
               {deletionScope === "today" &&
                 " This will remove all activity recorded today."}
@@ -766,7 +603,7 @@ const UserAnalyticsPage: React.FC = () => {
                 <div>
                   <Label
                     htmlFor="submissionTimestamp"
-                    className="text-xs font-medium text-gray-500 dark:text-gray-400"
+                    className="text-xs font-medium text-gray-600 dark:text-gray-400"
                   >
                     Submission Timestamp
                   </Label>
@@ -780,7 +617,7 @@ const UserAnalyticsPage: React.FC = () => {
                 <div>
                   <Label
                     htmlFor="dataType"
-                    className="text-xs font-medium text-gray-500 dark:text-gray-400"
+                    className="text-xs font-medium text-gray-600 dark:text-gray-400"
                   >
                     Data Type
                   </Label>
@@ -794,7 +631,7 @@ const UserAnalyticsPage: React.FC = () => {
                 <div>
                   <Label
                     htmlFor="storeName"
-                    className="text-xs font-medium text-gray-500 dark:text-gray-400"
+                    className="text-xs font-medium text-gray-600 dark:text-gray-400"
                   >
                     Store
                   </Label>
@@ -824,7 +661,7 @@ const UserAnalyticsPage: React.FC = () => {
                   <h5 className="text-md font-semibold text-gray-800 dark:text-gray-100">
                     Detail #{index + 1}
                   </h5>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">
+                  <span className="text-xs text-gray-600 dark:text-gray-400">
                     {formatDate(detail.timestamp)}
                   </span>
                 </div>
@@ -853,7 +690,7 @@ const UserAnalyticsPage: React.FC = () => {
                                     </span>
                                   )}
                               </div>
-                              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-gray-400">
                                 {item.quantity && (
                                   <span>
                                     Qty:{" "}
@@ -891,7 +728,7 @@ const UserAnalyticsPage: React.FC = () => {
                       <div>
                         <Label
                           htmlFor={`searchQuery-${index}`}
-                          className="text-xs font-medium text-gray-500 dark:text-gray-400"
+                          className="text-xs font-medium text-gray-600 dark:text-gray-400"
                         >
                           Search Query
                         </Label>
@@ -906,7 +743,7 @@ const UserAnalyticsPage: React.FC = () => {
                         <div>
                           <Label
                             htmlFor={`searchResults-${index}`}
-                            className="text-xs font-medium text-gray-500 dark:text-gray-400"
+                            className="text-xs font-medium text-gray-600 dark:text-gray-400"
                           >
                             Number of Results
                           </Label>
@@ -939,7 +776,7 @@ const UserAnalyticsPage: React.FC = () => {
                             ) ?? `ID: ${selectedEntryForDetails.storeId}`)
                           : "N/A"}
                       </p>
-                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
                         You can manage which stores can access your data in the
                         "Sharing" tab.
                       </p>
@@ -950,7 +787,7 @@ const UserAnalyticsPage: React.FC = () => {
             ))}
             {!selectedEntryForDetails.details ||
               (selectedEntryForDetails.details.length === 0 && (
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <p className="text-sm text-gray-600 dark:text-gray-400">
                   No detailed entries recorded for this submission.
                 </p>
               ))}

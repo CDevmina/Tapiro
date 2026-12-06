@@ -177,7 +177,7 @@ export default function ArchitectureMap() {
             >
               <span className="block text-sm font-semibold">{n.label}</span>
               <span
-                className={`block text-xs ${on ? "text-blue-100" : "text-gray-500 dark:text-gray-400"}`}
+                className={`block text-xs ${on ? "text-blue-100" : "text-gray-600 dark:text-gray-400"}`}
               >
                 {n.tech}
               </span>

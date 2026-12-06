@@ -204,7 +204,13 @@ export default function UserProfilePage() {
   }
 
   return (
-    <div className="relative container mx-auto p-4">
+    <div className="relative mx-auto w-full max-w-3xl px-4 pt-6 pb-16 sm:px-6">
+      <h1 className="font-display text-3xl font-bold text-gray-900 dark:text-gray-50">
+        Settings
+      </h1>
+      <p className="mt-1 mb-6 text-gray-700 dark:text-gray-300">
+        Your account, privacy switches and sign-in.
+      </p>
       {/* Success Toast */}
       {showSuccessToast && (
         <Toast className="absolute top-5 right-5 z-50">
@@ -346,7 +352,7 @@ export default function UserProfilePage() {
                   )}
                 />
                 {/* Add HelperText or simple div below */}
-                <div className="mt-1 flex items-center text-xs text-gray-500 dark:text-gray-400">
+                <div className="mt-1 flex items-center text-xs text-gray-600 dark:text-gray-400">
                   Controls sharing preferences with specific stores.{" "}
                   <Tooltip content="Manage which specific stores you share data with on the 'Sharing' tab.">
                     <HiInformationCircle className="ml-1 h-4 w-4 cursor-help text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300" />
@@ -371,7 +377,7 @@ export default function UserProfilePage() {
                   )}
                 />
                 {/* Add HelperText or simple div below */}
-                <div className="mt-1 flex items-center text-xs text-gray-500 dark:text-gray-400">
+                <div className="mt-1 flex items-center text-xs text-gray-600 dark:text-gray-400">
                   Allow Tapiro to infer demographic insights based on your
                   activity.{" "}
                   <Tooltip content="Inferred insights (like potential interests or age group) help personalize recommendations. This data is not directly shared.">
@@ -473,10 +479,10 @@ export default function UserProfilePage() {
         <ModalBody>
           <div className="text-center">
             <HiExclamation className="mx-auto mb-4 h-14 w-14 text-red-600 dark:text-red-600" />
-            <h3 className="mb-5 text-lg font-normal text-gray-500 dark:text-gray-400">
+            <h3 className="mb-5 text-lg font-normal text-gray-600 dark:text-gray-400">
               Are you sure you want to permanently delete your user account?
             </h3>
-            <p className="mb-5 text-sm text-gray-500 dark:text-gray-400">
+            <p className="mb-5 text-sm text-gray-600 dark:text-gray-400">
               All associated data, including preferences and sharing settings,
               will be lost. This action cannot be undone.
             </p>

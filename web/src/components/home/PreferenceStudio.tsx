@@ -139,7 +139,7 @@ export default function PreferenceStudio() {
           </div>
           <div>
             <p className="leading-tight font-semibold">Maya's profile</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-gray-600 dark:text-gray-400">
               Built from 41 purchases and searches
             </p>
           </div>
@@ -174,7 +174,7 @@ export default function PreferenceStudio() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+        <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
           Drag a bar to change how much Maya likes it.
         </p>
 
@@ -297,7 +297,7 @@ export default function PreferenceStudio() {
                   <p className="mt-1.5 truncate text-xs font-medium">
                     {p.name}
                   </p>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                  <p className="text-[11px] text-gray-600 dark:text-gray-400">
                     {p.cat} · ${p.price}
                   </p>
                 </motion.li>
