@@ -4,7 +4,7 @@ import { UserEmailModal } from "./components/UserEmailModal";
 import { ApiKeyModal } from "./components/ApiKeyModal"; // Import ApiKeyModal
 import { SearchBar } from "./components/SearchBar";
 import { ProductList } from "./components/ProductList"; // Import ProductList
-import { sampleProducts, Product } from "./data/products"; // Import products and type
+import { sampleProducts, simulationGroups, Product } from "./data/products";
 
 // Define PreferenceItem structure based on your API response (#preference_retrieval.md)
 interface PreferenceItem {
@@ -40,29 +40,29 @@ interface SimulatedPurchaseEntry {
 // Simple map for category IDs to names for the demo
 const categoryNameMap: Record<string, string> = {
   "100": "Electronics",
-  "101": "Mobile Phones",
+  "101": "Smartphones",
   "102": "Laptops",
   "103": "Tablets",
   "104": "Wearables",
-  "105": "Audio Devices",
+  "105": "Audio",
   "200": "Fashion",
-  "201": "Apparel",
-  "202": "Footwear",
-  "300": "Home Goods",
+  "201": "Clothing",
+  "202": "Shoes",
+  "300": "Home",
   "301": "Furniture",
-  "302": "Kitchenware",
+  "302": "Kitchen",
   "303": "Gardening",
-  "304": "Home Improvement",
-  "400": "Beauty & Personal Care",
+  "304": "Tools & DIY",
+  "400": "Beauty",
   "401": "Skincare",
   "402": "Makeup",
   "500": "Media",
   "501": "Books",
-  "502": "Movies & Music",
+  "502": "Movies",
   "600": "Health & Wellness",
   "601": "Vitamins & Supplements",
   "602": "Personal Care",
-  "700": "Toys & Kids",
+  "700": "Toys & Games",
   "701": "Baby Gear",
   "702": "Kids Clothing",
   "800": "Office Supplies",
@@ -71,80 +71,11 @@ const categoryNameMap: Record<string, string> = {
   "900": "Gaming",
   "1000": "Travel",
   "1100": "Grocery",
-  "1101": "Pantry Goods",
-  "1200": "Jewelry & Watches",
+  "1101": "Pantry",
+  "1200": "Jewellery & Watches",
   "1300": "Gifts",
   "1400": "Software",
 };
-
-// --- NEW: Products designed to trigger demographic inference ---
-const demographicTriggerProducts: Product[] = [
-  {
-    id: "sim-p1",
-    name: "Organic Baby Food Variety Pack",
-    price: 25,
-    imageUrl: "/products/apples.webp", // Placeholder image
-    categoryId: "701", // Baby Gear
-    attributes: { type: "food", dietary_preference: "organic" },
-    description: "A selection of organic purees for infants.",
-  },
-  {
-    id: "sim-p2",
-    name: "Luxury Wedding Anniversary Gift Basket",
-    price: 75,
-    imageUrl: "/products/giftbasket.webp", // Placeholder image
-    categoryId: "1300", // Gifts
-    attributes: { occasion: "anniversary", recipient: "couple" },
-    description: "Perfect for celebrating a wedding anniversary.",
-  },
-  {
-    id: "sim-p3",
-    name: "University Student Textbook: Advanced Statistics",
-    price: 120,
-    imageUrl: "/products/fictionnoval.webp", // Placeholder image
-    categoryId: "501", // Books
-    attributes: { genre: "academic", subject: "statistics" },
-    description: "Required textbook for university-level statistics course.",
-  },
-  {
-    id: "sim-p4",
-    name: "Men's Classic Leather Wallet",
-    price: 45,
-    imageUrl: "/products/tshirt.webp", // Placeholder image, replace with actual if available
-    categoryId: "201", // Apparel (could be accessories)
-    attributes: { type: "wallet", gender: "men", material: "leather" },
-    description: "A stylish and durable leather wallet for men.",
-  },
-  {
-    id: "sim-p5",
-    name: "Women's Floral Print Summer Dress",
-    price: 60,
-    imageUrl: "/products/tshirt.webp", // Placeholder image, replace with actual if available
-    categoryId: "201", // Apparel
-    attributes: { type: "dress", gender: "women", season: "summer" },
-    description: "A light and airy floral dress for women.",
-  },
-  {
-    id: "sim-p6",
-    name: "Professional Business Laptop Bag",
-    price: 80,
-    imageUrl: "/products/suitecase.webp", // Placeholder image
-    categoryId: "800", // Office Supplies (or a more specific category if available)
-    attributes: { type: "bag", use: "business", material: "nylon" },
-    description:
-      "A durable and professional bag for carrying laptops and documents.",
-  },
-  {
-    id: "sim-p7",
-    name: "Newborn Baby Essentials Set (Diapers, Wipes, Onesies)",
-    price: 55,
-    imageUrl: "/products/genpens.webp", // Placeholder image
-    categoryId: "701", // Baby Gear
-    attributes: { type: "newborn_set", contents: "diapers_wipes_onesies" },
-    description: "A complete starter set for a newborn baby.",
-  },
-];
-// --- END NEW: Products ---
 
 function App() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -172,11 +103,11 @@ function App() {
     setLog((l) =>
       [{ id: Date.now() + Math.random(), method, path, status }, ...l].slice(
         0,
-        12
-      )
+        12,
+      ),
     );
   const [apiSuccessMessage, setApiSuccessMessage] = useState<string | null>(
-    null
+    null,
   );
 
   // Get API details from environment variables (only URL now)
@@ -250,7 +181,7 @@ function App() {
         (p) =>
           p.name.toLowerCase().includes(lowerQuery) ||
           p.description?.toLowerCase().includes(lowerQuery) ||
-          p.categoryId.includes(lowerQuery)
+          p.categoryId.includes(lowerQuery),
       );
     }
 
@@ -284,7 +215,7 @@ function App() {
 
           for (const attrKey in product.attributes) {
             const productAttrValue = String(
-              product.attributes[attrKey]
+              product.attributes[attrKey],
             ).toLowerCase();
             if (prefAttributes[attrKey]) {
               // Check if the specific product attribute value has a score
@@ -387,18 +318,12 @@ function App() {
     const today = new Date();
 
     // --- Define focused product pools ---
-    const kidsTriggerProducts = demographicTriggerProducts.filter(
-      (p) => ["sim-p1", "sim-p7"].includes(p.id) // Organic Baby Food, Newborn Essentials
-    );
-    const marriedTriggerProducts = demographicTriggerProducts.filter(
-      (p) => p.id === "sim-p2" // Luxury Wedding Anniversary Gift Basket
-    );
-    const maleTriggerProducts = demographicTriggerProducts.filter(
-      (p) => p.id === "sim-p4" // Men's Classic Leather Wallet
-    );
-    const femaleTriggerProducts = demographicTriggerProducts.filter(
-      (p) => p.id === "sim-p5" // Women's Floral Print Summer Dress
-    );
+    const pick = (ids: string[]) =>
+      sampleProducts.filter((p) => ids.includes(p.id));
+    const kidsTriggerProducts = pick(simulationGroups.kids);
+    const marriedTriggerProducts = pick(simulationGroups.married);
+    const maleTriggerProducts = pick(simulationGroups.male);
+    const femaleTriggerProducts = pick(simulationGroups.female);
 
     const highlyTargetedProducts = Array.from(
       new Set([
@@ -406,45 +331,38 @@ function App() {
         ...marriedTriggerProducts,
         ...maleTriggerProducts,
         ...femaleTriggerProducts,
-      ])
+      ]),
     );
 
-    // Products for general variety, excluding those already in highlyTargetedProducts
-    const varietyPool = [
-      ...sampleProducts,
-      ...demographicTriggerProducts.filter(
-        (p) => !highlyTargetedProducts.find((ht) => ht.id === p.id)
-      ),
-    ];
+    // Products for general variety, excluding the targeted ones
+    const varietyPool = sampleProducts.filter(
+      (p) => !highlyTargetedProducts.includes(p),
+    );
 
-    // Fallback pool, same as original
-    const combinedProductPool = [
-      ...sampleProducts,
-      ...demographicTriggerProducts,
-    ];
+    const combinedProductPool = sampleProducts;
     // --- End focused product pools ---
 
     for (let week = 0; week < numMonths * 4; week++) {
       const purchasesThisWeek =
         Math.floor(
-          Math.random() * (purchasesPerWeekMax - purchasesPerWeekMin + 1)
+          Math.random() * (purchasesPerWeekMax - purchasesPerWeekMin + 1),
         ) + purchasesPerWeekMin;
       for (let p = 0; p < purchasesThisWeek; p++) {
         const simDate = new Date(today);
         simDate.setDate(
-          today.getDate() - week * 7 - Math.floor(Math.random() * 7)
+          today.getDate() - week * 7 - Math.floor(Math.random() * 7),
         ); // Random day within the target week
         simDate.setHours(
           Math.floor(Math.random() * 24),
           Math.floor(Math.random() * 60),
-          Math.floor(Math.random() * 60)
+          Math.floor(Math.random() * 60),
         );
 
         const purchaseItems: SimulatedPurchaseItem[] = [];
         let totalValue = 0;
         const numItems =
           Math.floor(
-            Math.random() * (itemsPerPurchaseMax - itemsPerPurchaseMin + 1)
+            Math.random() * (itemsPerPurchaseMax - itemsPerPurchaseMin + 1),
           ) + itemsPerPurchaseMin;
 
         for (let i = 0; i < numItems; i++) {
@@ -523,7 +441,7 @@ function App() {
 
     if (result.success) {
       setApiSuccessMessage(
-        `Successfully submitted ${allPurchaseEntries.length} simulated purchase entries. Analytics and demographics will update shortly.`
+        `Successfully submitted ${allPurchaseEntries.length} simulated purchase entries. Analytics and demographics will update shortly.`,
       );
       // Optionally, trigger a refetch of preferences or analytics data
       // await fetchPreferences(userEmail);
@@ -539,7 +457,7 @@ function App() {
     endpoint: string,
     method: "GET" | "POST",
     body?: unknown,
-    showSuccess = false // Flag to show success message
+    showSuccess = false, // Flag to show success message
   ): Promise<{
     success: boolean;
     data?: unknown;
@@ -573,7 +491,11 @@ function App() {
 
       const responseData = await response.json().catch(() => null);
       lastStatus = response.status;
-      pushLog(method, endpoint.replace(/\/users\/[^/]+/, "/users/…"), response.status);
+      pushLog(
+        method,
+        endpoint.replace(/\/users\/[^/]+/, "/users/…"),
+        response.status,
+      );
 
       if (!response.ok) {
         const errorMessage =
@@ -594,7 +516,7 @@ function App() {
       if (showSuccess) {
         setApiSuccessMessage(
           responseData?.message ||
-            `${method} request successful (Status: ${response.status})`
+            `${method} request successful (Status: ${response.status})`,
         );
         // Auto-clear success message after a few seconds
         setTimeout(() => setApiSuccessMessage(null), 3000);
@@ -619,7 +541,7 @@ function App() {
     // No need to check apiKey here, makeApiCall does it
     const result = await makeApiCall(
       `/users/${encodeURIComponent(email)}/preferences`,
-      "GET"
+      "GET",
     );
     setNoConsent(result.status === 403);
     if (result.status === 403) {
@@ -642,7 +564,7 @@ function App() {
   const submitInteractionData = async (
     email: string,
     dataType: "search" | "purchase" | "view",
-    data: Product | string
+    data: Product | string,
   ) => {
     if (!email || !apiKey) return; // Check apiKey here too
 
@@ -741,7 +663,7 @@ function App() {
           const prefAttributes = categoryPreference.attributes;
           for (const attrKey in product.attributes) {
             const productAttrValue = String(
-              product.attributes[attrKey]
+              product.attributes[attrKey],
             ).toLowerCase();
             if (
               prefAttributes[attrKey] &&
@@ -860,8 +782,8 @@ function App() {
                 preferences && preferences.length > 0
                   ? "bg-emerald-500"
                   : apiError
-                  ? "bg-orange-500"
-                  : "bg-stone-300"
+                    ? "bg-orange-500"
+                    : "bg-stone-300"
               }`}
             />
             Tapiro panel
@@ -884,8 +806,8 @@ function App() {
               {searchQuery
                 ? `Results for “${searchQuery}”`
                 : personalised
-                ? "Sorted for you"
-                : "Everything in stock"}
+                  ? "Sorted for you"
+                  : "Everything in stock"}
             </motion.h1>
             <p className="mt-3 max-w-lg text-stone-600">
               {personalised
@@ -1060,7 +982,9 @@ function App() {
                     className="block rounded-2xl border border-stone-200 p-4 text-sm hover:border-stone-900"
                   >
                     <span className="font-semibold">
-                      {noConsent ? "Connect with Tapiro" : "Manage access on Tapiro"}
+                      {noConsent
+                        ? "Connect with Tapiro"
+                        : "Manage access on Tapiro"}
                     </span>
                     <span className="mt-1 block text-stone-600">
                       Sign in as the demo shopper to allow Mercato or take
@@ -1115,7 +1039,9 @@ function App() {
                 </div>
 
                 <div>
-                  <p className="mb-3 text-sm font-semibold">Calls this session</p>
+                  <p className="mb-3 text-sm font-semibold">
+                    Calls this session
+                  </p>
                   {log.length === 0 ? (
                     <p className="text-sm text-stone-500">
                       Every request the shop makes to Tapiro shows up here.
