@@ -1,17 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
 import { Modal, ModalBody, ModalFooter, Spinner } from "flowbite-react";
-import { HiArrowLeft, HiArrowRight, HiCheck, HiX } from "react-icons/hi";
+import { HiArrowLeft, HiArrowRight, HiX } from "react-icons/hi";
 import { useTaxonomy } from "../../api/hooks/useTaxonomyHooks";
 import { useUpdateUserPreferences } from "../../api/hooks/useUserHooks";
 import ErrorDisplay from "../common/ErrorDisplay";
 import { Chip, StrengthBar } from "../ui/primitives";
 import { cx, primaryBtn, secondaryBtn } from "../ui/styles";
 import {
+  INTERESTS,
+  INTEREST_GROUPS,
+  LIFE_NOW,
   QuizAnswers,
-  TASTE_PICKS,
+  SHOP_FOR,
   buildPreferences,
   indexCategories,
   questionsFor,
+  suggestedInterests,
 } from "../preferences/tasteQuiz";
 import { humanize } from "../preferences/labels";
 
@@ -22,7 +26,8 @@ interface InterestFormModalProps {
   existingCount?: number;
 }
 
-type Step = "pick" | "ask" | "review";
+type Step = "life" | "interests" | "ask" | "review";
+const STEPS: Step[] = ["life", "interests", "ask", "review"];
 const MIN_PICKS = 3;
 
 export function InterestFormModal({
@@ -33,7 +38,8 @@ export function InterestFormModal({
   const taxonomy = useTaxonomy();
   const save = useUpdateUserPreferences();
 
-  const [step, setStep] = useState<Step>("pick");
+  const [step, setStep] = useState<Step>("life");
+  const [life, setLife] = useState<string[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
   const [answers, setAnswers] = useState<QuizAnswers>({});
   const [dropped, setDropped] = useState<string[]>([]);
@@ -41,7 +47,8 @@ export function InterestFormModal({
   const resetSave = save.reset;
   useEffect(() => {
     if (show) {
-      setStep("pick");
+      setStep("life");
+      setLife([]);
       setPicked([]);
       setAnswers({});
       setDropped([]);
@@ -57,16 +64,29 @@ export function InterestFormModal({
   const index = useMemo(() => indexCategories(categories), [categories]);
   const questions = useMemo(() => questionsFor(picked, index), [picked, index]);
   const result = useMemo(
-    () => buildPreferences(picked, answers, categories),
-    [picked, answers, categories],
+    () => buildPreferences(picked, answers, categories, life),
+    [picked, answers, categories, life],
+  );
+  const suggested = useMemo(() => suggestedInterests(life), [life]);
+  const available = useMemo(
+    () => INTERESTS.filter((i) => index.has(i.category)),
+    [index],
   );
   const kept = result.filter((p) => !dropped.includes(p.category));
   const nameOf = (id: string) => index.get(id)?.name || id;
 
-  const toggle = (id: string) =>
-    setPicked((cur) =>
-      cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
-    );
+  const flip = (list: string[], id: string) =>
+    list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+  const toggle = (id: string) => setPicked((cur) => flip(cur, id));
+  const toggleLife = (id: string) => setLife((cur) => flip(cur, id));
+
+  // Going from life answers to interests ticks the suggested ones, keeping
+  // anything already picked on an earlier pass.
+  const toInterests = () => {
+    setPicked((cur) => [...new Set([...cur, ...suggested])]);
+    setStep("interests");
+  };
+  const toAsk = () => setStep(questions.length > 0 ? "ask" : "review");
 
   const answer = (qid: string, value: string, multi: boolean) =>
     setAnswers((cur) => {
@@ -90,17 +110,28 @@ export function InterestFormModal({
     }
   };
 
-  const stepNo = step === "pick" ? 1 : step === "ask" ? 2 : 3;
+  const stepNo = STEPS.indexOf(step) + 1;
   const titles: Record<Step, string> = {
-    pick: "Tap the things you'd actually buy",
+    life: "First, a bit about you",
+    interests: "What do you spend money on?",
     ask: "A few quick questions",
     review: "Here's what we picked up",
   };
   const subtitles: Record<Step, string> = {
-    pick: `Pick at least ${MIN_PICKS}. Go with your gut, you can change all of this later.`,
+    life: "Pick anything that fits. This only helps us suggest interests, and none of it is shared on its own.",
+    interests:
+      suggested.length > 0
+        ? `We've ticked a few based on your answers. Untick anything that's wrong and add what's missing, at least ${MIN_PICKS} in total.`
+        : `Pick at least ${MIN_PICKS}. You can change all of this later.`,
     ask: "Answer the ones that matter to you and skip the rest.",
     review:
       "This is what stores you approve will see. Remove anything that doesn't fit.",
+  };
+  const back: Record<Step, Step | null> = {
+    life: null,
+    interests: "life",
+    ask: "interests",
+    review: questions.length > 0 ? "ask" : "interests",
   };
 
   return (
@@ -108,7 +139,7 @@ export function InterestFormModal({
       <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-5 pt-5 pb-4 sm:px-6 dark:border-gray-700">
         <div>
           <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">
-            Your taste profile · Step {stepNo} of 3
+            Your interests · Step {stepNo} of {STEPS.length}
           </p>
           <h2 className="font-display mt-1 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-gray-50">
             {titles[step]}
@@ -129,7 +160,7 @@ export function InterestFormModal({
       <div className="h-1 bg-gray-100 dark:bg-gray-700" aria-hidden>
         <div
           className="h-full bg-blue-600 transition-all duration-300 dark:bg-blue-400"
-          style={{ width: `${(stepNo / 3) * 100}%` }}
+          style={{ width: `${(stepNo / STEPS.length) * 100}%` }}
         />
       </div>
 
@@ -147,52 +178,80 @@ export function InterestFormModal({
           />
         )}
 
-        {taxonomy.data && step === "pick" && (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {TASTE_PICKS.filter((p) => index.has(p.category)).map((p) => {
-              const on = picked.includes(p.id);
-              return (
-                <li key={p.id}>
-                  <button
-                    type="button"
+        {taxonomy.data && step === "life" && (
+          <div className="space-y-7">
+            <fieldset>
+              <legend className="font-semibold text-gray-900 dark:text-gray-50">
+                Who do you shop for?
+                <span className="ml-2 text-sm font-normal text-gray-600 dark:text-gray-400">
+                  Pick any
+                </span>
+              </legend>
+              <div className="mt-3 flex flex-wrap gap-2" role="group">
+                {SHOP_FOR.map((o) => (
+                  <Chip
+                    key={o.id}
                     role="checkbox"
-                    aria-checked={on}
-                    onClick={() => toggle(p.id)}
-                    className={cx(
-                      "group relative block w-full overflow-hidden rounded-xl bg-gray-100 text-left ring-offset-2 transition focus-visible:ring-4 focus-visible:ring-blue-400 focus-visible:outline-none dark:bg-gray-900 dark:ring-offset-gray-800",
-                      on
-                        ? "ring-3 ring-blue-600 dark:ring-blue-400"
-                        : "ring-1 ring-gray-200 hover:ring-gray-400 dark:ring-gray-700 dark:hover:ring-gray-500",
-                    )}
+                    selected={life.includes(o.id)}
+                    onClick={() => toggleLife(o.id)}
                   >
-                    <img
-                      src={p.image}
-                      alt=""
-                      loading="lazy"
-                      className={cx(
-                        "aspect-[4/3] w-full object-cover transition duration-300",
-                        on ? "scale-105" : "group-hover:scale-105",
-                      )}
-                    />
-                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-gray-950/90 via-gray-950/60 to-transparent px-3 pt-8 pb-2.5 text-sm font-semibold text-white">
-                      {p.label}
-                    </span>
-                    <span
-                      aria-hidden
-                      className={cx(
-                        "absolute top-2 right-2 grid h-7 w-7 place-items-center rounded-full border-2 transition",
-                        on
-                          ? "border-blue-600 bg-blue-600 text-white"
-                          : "border-white/90 bg-gray-950/30 text-transparent",
-                      )}
-                    >
-                      <HiCheck className="h-4 w-4" />
-                    </span>
-                  </button>
-                </li>
+                    {o.label}
+                  </Chip>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="font-semibold text-gray-900 dark:text-gray-50">
+                Anything going on right now?
+                <span className="ml-2 text-sm font-normal text-gray-600 dark:text-gray-400">
+                  Pick any, or none
+                </span>
+              </legend>
+              <div className="mt-3 flex flex-wrap gap-2" role="group">
+                {LIFE_NOW.map((o) => (
+                  <Chip
+                    key={o.id}
+                    role="checkbox"
+                    selected={life.includes(o.id)}
+                    onClick={() => toggleLife(o.id)}
+                  >
+                    {o.label}
+                  </Chip>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        )}
+
+        {taxonomy.data && step === "interests" && (
+          <div className="grid gap-6 sm:grid-cols-2">
+            {INTEREST_GROUPS.map((group) => {
+              const items = available.filter((i) => i.group === group);
+              if (items.length === 0) return null;
+              return (
+                <fieldset key={group}>
+                  <legend className="text-sm font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-400">
+                    {group}
+                  </legend>
+                  <div className="mt-2.5 flex flex-wrap gap-2" role="group">
+                    {items.map((i) => (
+                      <Chip
+                        key={i.id}
+                        role="checkbox"
+                        selected={picked.includes(i.id)}
+                        onClick={() => toggle(i.id)}
+                      >
+                        {i.label}
+                        {suggested.includes(i.id) && (
+                          <span className="sr-only"> (suggested)</span>
+                        )}
+                      </Chip>
+                    ))}
+                  </div>
+                </fieldset>
               );
             })}
-          </ul>
+          </div>
         )}
 
         {taxonomy.data && step === "ask" && (
@@ -313,7 +372,7 @@ export function InterestFormModal({
             <span className="font-medium text-red-700 dark:text-red-400">
               Couldn't save: {save.error.message}
             </span>
-          ) : step === "pick" ? (
+          ) : step === "interests" ? (
             <span>
               <strong className="text-gray-900 dark:text-gray-50">
                 {picked.length}
@@ -329,7 +388,7 @@ export function InterestFormModal({
           ) : null}
         </div>
         <div className="flex gap-2">
-          {step === "pick" ? (
+          {back[step] === null ? (
             <button type="button" className={secondaryBtn} onClick={onClose}>
               Not now
             </button>
@@ -337,18 +396,24 @@ export function InterestFormModal({
             <button
               type="button"
               className={secondaryBtn}
-              onClick={() => setStep(step === "review" ? "ask" : "pick")}
+              onClick={() => setStep(back[step]!)}
               disabled={save.isPending}
             >
               <HiArrowLeft className="h-4 w-4" aria-hidden /> Back
             </button>
           )}
-          {step === "pick" && (
+          {step === "life" && (
+            <button type="button" className={primaryBtn} onClick={toInterests}>
+              {life.length === 0 ? "Skip" : "Next"}{" "}
+              <HiArrowRight className="h-4 w-4" aria-hidden />
+            </button>
+          )}
+          {step === "interests" && (
             <button
               type="button"
               className={primaryBtn}
               disabled={picked.length < MIN_PICKS}
-              onClick={() => setStep("ask")}
+              onClick={toAsk}
             >
               Next <HiArrowRight className="h-4 w-4" aria-hidden />
             </button>
