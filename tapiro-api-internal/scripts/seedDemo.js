@@ -22,6 +22,9 @@
 try { require('dotenv').config(); } catch (e) { /* dotenv is optional */ }
 const crypto = require('crypto');
 const axios = require('axios');
+
+// Every request gives up after two minutes, so a stuck service fails the job
+axios.defaults.timeout = 120000;
 const { MongoClient, ObjectId } = require('mongodb');
 
 const env = (name, fallback) => {
