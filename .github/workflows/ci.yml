@@ -53,3 +53,19 @@ jobs:
       - name: Build demo store
         working-directory: demo
         run: npm ci && npm run build
+
+  ml-image:
+    # Unit tests don't cover ml-service, so build its image on PRs to catch
+    # dependency or base-image bumps that can't install. Deploy builds it anyway.
+    if: github.event_name == 'pull_request'
+    name: Build ml-service image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: ml-service
+          file: ml-service/Dockerfile
+          push: false
+          cache-from: type=gha,scope=ml
