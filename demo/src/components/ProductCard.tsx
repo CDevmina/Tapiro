@@ -18,6 +18,7 @@ export function ProductCard({
   categoryNameMap,
 }: ProductCardProps) {
   const [bought, setBought] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
 
   const handlePurchase = () => {
     onPurchaseClick?.(product);
@@ -37,12 +38,22 @@ export function ProductCard({
         className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-stone-100 text-left"
         title="Opening a product counts as a view and is sent to Tapiro"
       >
-        <img
-          src={product.imageUrl}
-          alt={product.name}
-          loading="lazy"
-          className="h-full w-full object-contain p-6 mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
-        />
+        {imgFailed ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 p-6 text-center">
+            <span className="text-sm font-semibold tracking-wide text-stone-500 uppercase">
+              {product.brand}
+            </span>
+            <span className="text-xs text-stone-400">Photo coming soon</span>
+          </div>
+        ) : (
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-contain p-6 mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
+          />
+        )}
         {recommendationLevel && (
           <span
             className={`absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-semibold ${
