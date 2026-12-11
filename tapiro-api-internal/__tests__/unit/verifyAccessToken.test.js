@@ -37,7 +37,21 @@ const sign = (claims, opts = {}) =>
     ...opts.sign,
   });
 
-const reqWith = (token) => ({ headers: { authorization: `Bearer ${token}` }, query: {}, is: () => false });
+// Shaped like an Express request: the library reads the Host header through
+// req.get() and builds the request URL from protocol and originalUrl.
+const reqWith = (token) => {
+  const headers = { authorization: `Bearer ${token}`, host: 'api.tapiro.test' };
+  return {
+    headers,
+    get: (name) => headers[name.toLowerCase()],
+    method: 'GET',
+    protocol: 'https',
+    originalUrl: '/users/me',
+    url: '/users/me',
+    query: {},
+    is: () => false,
+  };
+};
 
 test('accepts a token signed by the issuer for our audience', async () => {
   const payload = await verifyAccessToken(reqWith(sign({})));
@@ -45,14 +59,16 @@ test('accepts a token signed by the issuer for our audience', async () => {
 });
 
 test('rejects a token for another audience', async () => {
-  await expect(verifyAccessToken(reqWith(sign({}, { sign: { audience: 'other' } })))).rejects.toThrow(
-    'Invalid access token',
-  );
+  await expect(
+    verifyAccessToken(reqWith(sign({}, { sign: { audience: 'other' } }))),
+  ).rejects.toThrow('Invalid access token');
 });
 
 test('rejects a token signed with a different key', async () => {
   const other = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
-  await expect(verifyAccessToken(reqWith(sign({}, { key: other })))).rejects.toThrow('Invalid access token');
+  await expect(verifyAccessToken(reqWith(sign({}, { key: other })))).rejects.toThrow(
+    'Invalid access token',
+  );
 });
 
 test('rejects an expired token', async () => {
