@@ -75,19 +75,20 @@ async function upsertAuth0User(api, { email, password, roleId, type, nickname })
 
 // ---------- Sample data ----------
 
+// Same SKUs, names and categories as Mercato's catalogue (demo/src/data/products.ts)
 const PRODUCTS = [
-  { sku: 'p4', name: 'Gaming Beast Laptop 16"', category: '102', price: 1999,
-    attributes: { brand: 'Asus', usage_type: 'gaming', ram: '32GB', gpu_type: 'dedicated_nvidia' } },
-  { sku: 'p1', name: 'Pro Smartphone X', category: '101', price: 999,
-    attributes: { brand: 'Apple', color: 'black', storage: '256GB', os: 'iOS' } },
-  { sku: 'mouse', name: 'Gaming Mouse', category: 'Gaming Accessories', price: 59,
-    attributes: { brand: 'Logitech', color: 'black' } },
-  { sku: 'headphones', name: 'Noise Cancelling Headphones', category: 'Audio', price: 299,
-    attributes: { brand: 'Sony', color: 'black' } },
-  { sku: 'coffee', name: 'Single Origin Coffee Beans', category: 'Groceries', price: 18,
-    attributes: {} },
-  { sku: 'sneakers', name: 'Running Sneakers', category: 'Shoes', price: 120,
-    attributes: { brand: 'Nike', color: 'white', size: '42' } },
+  { sku: 'p4', name: 'Vantor Forge 16 gaming laptop', category: '102', price: 1899,
+    attributes: { usage_type: 'gaming', screen_size: '16-inch', ram: '32GB', gpu_type: 'dedicated_nvidia' } },
+  { sku: 'p1', name: 'Halden One Pro 5G, 256GB', category: '101', price: 899,
+    attributes: { os: 'Android', storage: '256GB', color: 'black' } },
+  { sku: 'p47', name: 'Vantor Strike wireless gaming mouse', category: '900', price: 59,
+    attributes: { type: 'accessory', platform: 'pc' } },
+  { sku: 'p8', name: 'Ondo Quiet 700 headphones', category: '105', price: 299,
+    attributes: { type: 'headphones', feature: 'noise_cancellation' } },
+  { sku: 'p26', name: 'Brewlab Barista espresso machine', category: '302', price: 349,
+    attributes: { type: 'small_appliance' } },
+  { sku: 'p16', name: 'Strider Glide 3 running shoes', category: '202', price: 129,
+    attributes: { type: 'athletic', material: 'mesh' } },
 ];
 
 const SEARCHES = ['gaming laptop rtx', 'mechanical keyboard', 'wireless earbuds', 'running shoes', 'espresso beans'];
