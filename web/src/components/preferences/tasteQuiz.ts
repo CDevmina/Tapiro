@@ -4,219 +4,259 @@ import type {
 } from "../../api/types/data-contracts";
 
 /*
- * The taste quiz replaces "pick categories, then tick attribute values".
- * People are better at reacting to real things than at describing
- * themselves in taxonomy terms, so the quiz shows product photos, asks a
- * few plain questions that only appear when they're relevant, and turns
- * the answers into the same PreferenceItem list the API already accepts.
+ * The interest quiz. It starts with the person's life (who they shop for,
+ * what's going on right now), uses that to suggest interests, lets them
+ * pick from a plain list, then asks a few follow-up questions that only
+ * show up when they're relevant. The answers become the same
+ * PreferenceItem list the API already accepts.
  */
 
-export interface TastePick {
+export interface LifeOption {
   id: string;
   label: string;
-  image: string;
-  category: string;
-  attributes: Record<string, string>;
 }
 
-export const TASTE_PICKS: TastePick[] = [
+export const SHOP_FOR: LifeOption[] = [
+  { id: "me", label: "Just me" },
+  { id: "partner", label: "A partner" },
+  { id: "kids", label: "Kids" },
+  { id: "baby", label: "A baby" },
+  { id: "home", label: "The home" },
+  { id: "work", label: "Work" },
+  { id: "gifts", label: "Gifts for others" },
+];
+
+export const LIFE_NOW: LifeOption[] = [
+  { id: "moving", label: "Moving house" },
+  { id: "new_job", label: "Starting a new job" },
+  { id: "fitness", label: "Getting fitter" },
+  { id: "baby_coming", label: "Expecting a baby" },
+  { id: "trip", label: "Planning a trip" },
+  { id: "studying", label: "Studying" },
+  { id: "hosting", label: "Hosting friends and family" },
+];
+
+export interface Interest {
+  id: string;
+  label: string;
+  group: string;
+  category: string;
+  attributes?: Record<string, string>;
+}
+
+export const INTEREST_GROUPS = [
+  "Tech",
+  "Clothes and style",
+  "Home",
+  "Health and self-care",
+  "Books, films and games",
+  "Family and everyday",
+] as const;
+
+export const INTERESTS: Interest[] = [
+  { id: "phones", label: "Phones", group: "Tech", category: "101" },
+  { id: "laptops", label: "Laptops", group: "Tech", category: "102" },
+  { id: "tablets", label: "Tablets", group: "Tech", category: "103" },
   {
-    id: "phone",
-    label: "Flagship phones",
-    image: "/taste/iphonex.webp",
-    category: "101",
-    attributes: { brand: "Apple", os: "iOS" },
-  },
-  {
-    id: "laptop",
-    label: "Gaming laptops",
-    image: "/taste/gaming-laptop.webp",
-    category: "102",
-    attributes: { usage_type: "gaming" },
-  },
-  {
-    id: "tablet",
-    label: "Tablets for drawing",
-    image: "/taste/ipad.webp",
-    category: "103",
-    attributes: { pen_support: "yes" },
-  },
-  {
-    id: "watch",
-    label: "Fitness trackers",
-    image: "/taste/smartwatch.webp",
+    id: "watches_smart",
+    label: "Smartwatches and trackers",
+    group: "Tech",
     category: "104",
-    attributes: { type: "fitness_tracker" },
   },
   {
-    id: "headphones",
-    label: "Noise-cancelling headphones",
-    image: "/taste/headphones.webp",
+    id: "audio",
+    label: "Headphones and speakers",
+    group: "Tech",
     category: "105",
-    attributes: { type: "headphones", feature: "noise_cancellation" },
   },
   {
-    id: "tee",
-    label: "Everyday tees",
-    image: "/taste/tshirt.webp",
+    id: "software",
+    label: "Apps and software",
+    group: "Tech",
+    category: "1400",
+  },
+
+  {
+    id: "everyday_clothes",
+    label: "Everyday clothes",
+    group: "Clothes and style",
     category: "201",
-    attributes: { type: "t-shirts", occasion: "casual" },
+    attributes: { occasion: "casual" },
   },
   {
-    id: "jeans",
-    label: "Denim",
-    image: "/taste/jeans.webp",
+    id: "activewear",
+    label: "Gym and running gear",
+    group: "Clothes and style",
     category: "201",
-    attributes: { type: "jeans", material: "denim" },
+    attributes: { type: "activewear", occasion: "sports" },
   },
   {
-    id: "dress",
-    label: "Summer dresses",
-    image: "/taste/dress.webp",
-    category: "201",
-    attributes: { type: "dresses" },
-  },
-  {
-    id: "boots",
-    label: "Leather boots",
-    image: "/taste/boots.webp",
-    category: "202",
-    attributes: { type: "boots", material: "leather" },
+    id: "workwear",
+    label: "Workwear",
+    group: "Clothes and style",
+    category: "802",
   },
   {
     id: "sneakers",
-    label: "Running shoes",
-    image: "/taste/sneakers.webp",
+    label: "Trainers",
+    group: "Clothes and style",
     category: "202",
-    attributes: { type: "athletic" },
+    attributes: { type: "sneakers" },
   },
   {
-    id: "suit",
-    label: "Tailored workwear",
-    image: "/taste/suit.webp",
-    category: "802",
-    attributes: { type: "suit" },
+    id: "smart_shoes",
+    label: "Boots and smart shoes",
+    group: "Clothes and style",
+    category: "202",
+    attributes: { type: "boots" },
   },
   {
-    id: "sofa",
-    label: "Modern furniture",
-    image: "/taste/sofa.webp",
-    category: "301",
-    attributes: { type: "sofa" },
+    id: "jewellery",
+    label: "Jewellery and watches",
+    group: "Clothes and style",
+    category: "1200",
   },
+
+  { id: "furniture", label: "Furniture", group: "Home", category: "301" },
   {
-    id: "table",
-    label: "Solid wood pieces",
-    image: "/taste/table.webp",
-    category: "301",
-    attributes: { material: "wood" },
+    id: "kitchen",
+    label: "Cooking and kitchen",
+    group: "Home",
+    category: "302",
   },
   {
     id: "coffee",
-    label: "Coffee gear",
-    image: "/taste/coffee.webp",
+    label: "Coffee and small appliances",
+    group: "Home",
     category: "302",
     attributes: { type: "small_appliance" },
   },
   {
-    id: "cookware",
-    label: "Good cookware",
-    image: "/taste/steelpan.webp",
-    category: "302",
-    attributes: { type: "cookware" },
-  },
-  {
     id: "garden",
-    label: "Gardening",
-    image: "/taste/garden-tools.webp",
+    label: "Garden and plants",
+    group: "Home",
     category: "303",
-    attributes: { type: "tools" },
   },
-  {
-    id: "drill",
-    label: "Power tools",
-    image: "/taste/drill.webp",
-    category: "304",
-    attributes: { type: "power_tool" },
-  },
+  { id: "diy", label: "DIY and tools", group: "Home", category: "304" },
+
   {
     id: "skincare",
     label: "Skincare",
-    image: "/taste/serum.webp",
+    group: "Health and self-care",
     category: "401",
-    attributes: { type: "serum" },
   },
   {
     id: "makeup",
     label: "Makeup",
-    image: "/taste/lipstick.webp",
+    group: "Health and self-care",
     category: "402",
-    attributes: { type: "lipstick" },
   },
   {
-    id: "novel",
-    label: "Page-turner novels",
-    image: "/taste/novel.webp",
-    category: "501",
-    attributes: { genre: "mystery" },
-  },
-  {
-    id: "film",
-    label: "Sci-fi films",
-    image: "/taste/scifi-film.webp",
-    category: "502",
-    attributes: { genre: "sci_fi" },
-  },
-  {
-    id: "vitamins",
-    label: "Vitamins and supplements",
-    image: "/taste/vitamin.webp",
+    id: "supplements",
+    label: "Vitamins and protein",
+    group: "Health and self-care",
     category: "601",
-    attributes: {},
+  },
+  {
+    id: "personal_care",
+    label: "Personal care",
+    group: "Health and self-care",
+    category: "602",
+  },
+
+  {
+    id: "books",
+    label: "Books",
+    group: "Books, films and games",
+    category: "501",
+  },
+  {
+    id: "films",
+    label: "Films",
+    group: "Books, films and games",
+    category: "502",
+  },
+  {
+    id: "streaming",
+    label: "Streaming and music",
+    group: "Books, films and games",
+    category: "503",
   },
   {
     id: "gaming",
-    label: "PC gaming",
-    image: "/taste/gaming-mouse.webp",
+    label: "Video games",
+    group: "Books, films and games",
     category: "900",
-    attributes: { platform: "pc" },
+  },
+
+  {
+    id: "baby_gear",
+    label: "Baby gear",
+    group: "Family and everyday",
+    category: "701",
   },
   {
-    id: "travel",
-    label: "Travel gear",
-    image: "/taste/suitcase.webp",
-    category: "1000",
-    attributes: { type: "luggage" },
-  },
-  {
-    id: "jewellery",
-    label: "Jewellery",
-    image: "/taste/necklace.webp",
-    category: "1200",
-    attributes: { type: "necklace" },
-  },
-  {
-    id: "groceries",
-    label: "Organic groceries",
-    image: "/taste/apples.webp",
-    category: "1100",
-    attributes: { dietary_preference: "organic" },
+    id: "kids_clothes",
+    label: "Kids' clothes",
+    group: "Family and everyday",
+    category: "702",
   },
   {
     id: "toys",
-    label: "Toys for kids",
-    image: "/taste/buildingblocks.webp",
+    label: "Toys and board games",
+    group: "Family and everyday",
     category: "700",
-    attributes: { type: "building_blocks" },
+  },
+  {
+    id: "groceries",
+    label: "Food and groceries",
+    group: "Family and everyday",
+    category: "1100",
+  },
+  {
+    id: "travel",
+    label: "Travel and luggage",
+    group: "Family and everyday",
+    category: "1000",
+  },
+  {
+    id: "stationery",
+    label: "Stationery",
+    group: "Family and everyday",
+    category: "801",
   },
   {
     id: "gifts",
-    label: "Gift ideas",
-    image: "/taste/giftbasket.webp",
+    label: "Gifts",
+    group: "Family and everyday",
     category: "1300",
-    attributes: {},
   },
 ];
+
+/* Which interests each life answer makes likely. These start ticked. */
+export const SUGGESTS: Record<string, string[]> = {
+  partner: ["gifts"],
+  kids: ["toys", "kids_clothes"],
+  baby: ["baby_gear", "kids_clothes"],
+  home: ["furniture", "kitchen"],
+  work: ["workwear", "laptops", "stationery"],
+  gifts: ["gifts"],
+  moving: ["furniture", "kitchen", "diy"],
+  new_job: ["workwear", "smart_shoes", "laptops"],
+  fitness: ["activewear", "sneakers", "watches_smart", "supplements"],
+  baby_coming: ["baby_gear", "kids_clothes"],
+  trip: ["travel", "audio"],
+  studying: ["laptops", "tablets", "stationery", "books"],
+  hosting: ["kitchen", "coffee", "groceries"],
+};
+
+export function suggestedInterests(life: string[]): string[] {
+  const out = new Set<string>();
+  for (const id of life) for (const i of SUGGESTS[id] || []) out.add(i);
+  return INTERESTS.filter((i) => out.has(i.id)).map((i) => i.id);
+}
+
+export const MAX_QUESTIONS = 5;
 
 export interface QuizOption {
   value: string;
@@ -228,7 +268,8 @@ export interface QuizQuestion {
   id: string;
   title: string;
   multi: boolean;
-  /* Show the question only if one of these categories (or a child) was picked */
+  /* Show the question only if one of these categories (or a child) was picked.
+     Order matters: only the first MAX_QUESTIONS that apply are asked. */
   when?: string[];
   /* Which category and attribute an answer lands on. "*" means every picked
      category (or its parent) whose taxonomy lists this attribute value. */
@@ -253,7 +294,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "phone_os",
     title: "Which phone are you on?",
     multi: false,
-    when: ["100"],
+    when: ["101", "103", "104"],
     target: { category: "101", attribute: "os" },
     options: [
       { value: "iOS", label: "iPhone" },
@@ -264,7 +305,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "clothing_style",
     title: "How would you describe what you wear?",
     multi: true,
-    when: ["200"],
+    when: ["201", "802"],
     target: { category: "201", attribute: "style" },
     options: [
       { value: "comfort", label: "Comfort first" },
@@ -279,7 +320,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: "home_style",
     title: "Which home style feels like you?",
     multi: true,
-    when: ["300"],
+    when: ["301"],
     target: { category: "300", attribute: "style" },
     options: [
       { value: "modern", label: "Modern" },
@@ -351,6 +392,20 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     ],
   },
   {
+    id: "diet",
+    title: "Do you eat a certain way?",
+    multi: true,
+    when: ["1100"],
+    target: { category: "1100", attribute: "dietary_preference" },
+    options: [
+      { value: "vegetarian", label: "Vegetarian" },
+      { value: "vegan", label: "Vegan" },
+      { value: "gluten_free", label: "Gluten-free" },
+      { value: "keto", label: "Low carb" },
+      { value: "organic", label: "Organic when I can" },
+    ],
+  },
+  {
     id: "travel",
     title: "What kind of trips do you take?",
     multi: true,
@@ -398,42 +453,51 @@ function allowsValue(
 }
 
 export function questionsFor(
-  pickedIds: string[],
+  interestIds: string[],
   index: CategoryIndex,
 ): QuizQuestion[] {
-  const picked = TASTE_PICKS.filter((p) => pickedIds.includes(p.id));
-  const touched = new Set(picked.flatMap((p) => lineage(p.category, index)));
+  const picked = INTERESTS.filter((i) => interestIds.includes(i.id));
+  const touched = new Set(picked.flatMap((i) => lineage(i.category, index)));
   return QUIZ_QUESTIONS.filter((q) => {
     if (q.target.category !== "*" && !index.has(q.target.category))
       return false;
     if (!q.when) return picked.length > 0;
     return q.when.some((c) => touched.has(c));
-  });
+  }).slice(0, MAX_QUESTIONS);
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /*
- * Turn picks and answers into preference items.
- * - A picked category scores 0.55 + 0.15 per photo picked in it (max 1).
+ * Turn life answers, interests and follow-up answers into preference items.
+ * - A picked interest's category scores 0.7, plus 0.1 for each extra
+ *   interest in the same category, plus 0.1 if a life answer suggested it
+ *   (they told us twice). Max 1.
  * - Its parent gets a weaker 0.35 + 0.1 per picked child, so a store asking
- *   about "Fashion" still hears about someone who only picked "Shoes".
- * - Attributes on a picked photo count 0.8; quiz answers count 0.9, since
- *   people said them outright.
+ *   about "Fashion" still hears about someone who only picked "Trainers".
+ * - Attributes that come with an interest count 0.8; follow-up answers
+ *   count 0.9, since people said them outright.
  */
 export function buildPreferences(
-  pickedIds: string[],
+  interestIds: string[],
   answers: QuizAnswers,
   categories: TaxonomyCategory[],
+  life: string[] = [],
 ): PreferenceItem[] {
   const index = indexCategories(categories);
-  const picks = TASTE_PICKS.filter(
-    (p) => pickedIds.includes(p.id) && index.has(p.category),
+  const picked = INTERESTS.filter(
+    (i) => interestIds.includes(i.id) && index.has(i.category),
   );
+  const suggested = new Set(suggestedInterests(life));
 
-  const direct = new Map<string, number>();
-  for (const p of picks)
-    direct.set(p.category, (direct.get(p.category) || 0) + 1);
+  const direct = new Map<string, { n: number; boosted: boolean }>();
+  for (const i of picked) {
+    const cur = direct.get(i.category) || { n: 0, boosted: false };
+    direct.set(i.category, {
+      n: cur.n + 1,
+      boosted: cur.boosted || suggested.has(i.id),
+    });
+  }
 
   const prefs = new Map<string, PreferenceItem>();
   const ensure = (category: string, score: number) => {
@@ -443,8 +507,8 @@ export function buildPreferences(
     return prefs.get(category)!;
   };
 
-  for (const [category, n] of direct)
-    ensure(category, Math.min(1, 0.55 + 0.15 * n));
+  for (const [category, { n, boosted }] of direct)
+    ensure(category, Math.min(1, 0.6 + 0.1 * n + (boosted ? 0.1 : 0)));
 
   const childCount = new Map<string, number>();
   for (const category of direct.keys()) {
@@ -477,14 +541,27 @@ export function buildPreferences(
     return true;
   };
 
-  for (const p of picks) {
-    for (const [attribute, value] of Object.entries(p.attributes)) {
-      setAttr(p.category, attribute, value, 0.8);
+  for (const i of picked) {
+    for (const [attribute, value] of Object.entries(i.attributes || {})) {
+      setAttr(i.category, attribute, value, 0.8);
     }
   }
 
+  // Who they buy gifts for follows from who they said they shop for.
+  if (prefs.has("1300")) {
+    if (life.includes("kids")) setAttr("1300", "recipient", "for_kids", 0.8);
+    if (life.includes("partner"))
+      setAttr("1300", "recipient", "for_couple", 0.8);
+  }
+
+  const shown = new Set(
+    questionsFor(
+      picked.map((i) => i.id),
+      index,
+    ).map((q) => q.id),
+  );
   for (const q of QUIZ_QUESTIONS) {
-    const values = answers[q.id] || [];
+    const values = shown.has(q.id) ? answers[q.id] || [] : [];
     if (values.length === 0) continue;
     if (q.target.category === "*") {
       // Land on the nearest category in each picked lineage that lists the value.
@@ -502,8 +579,8 @@ export function buildPreferences(
       continue;
     }
     if (!prefs.has(q.target.category)) {
-      // Answered a question about a subcategory they didn't pick directly,
-      // e.g. home style when they only picked a coffee machine. Add it gently.
+      // Answered a question about a category they only touched through a
+      // sibling, e.g. home style when they only picked the kitchen.
       ensure(q.target.category, 0.5);
     }
     for (const v of values)
