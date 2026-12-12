@@ -19,6 +19,9 @@ updates:
       # eslint-plugin-react-hooks, which only allow ESLint up to 9.
       - dependency-name: eslint
         versions: [">=10"]
+      # @eslint/js 10 wants ESLint 10, so it waits with it.
+      - dependency-name: "@eslint/js"
+        versions: [">=10"]
       # TypeScript 7 is blocked by typescript-eslint and flowbite-react,
       # which don't support it yet.
       - dependency-name: typescript
