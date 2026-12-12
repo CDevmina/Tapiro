@@ -17,7 +17,7 @@ jinja2==3.1.6
 joblib==1.6.0
 markupsafe==3.0.4
 motor==3.7.1
-mpmath==1.3.0
+mpmath==1.4.1
 narwhals==2.31.0
 networkx==3.7
 numpy==2.5.5
@@ -41,7 +41,7 @@ setuptools==84.2.1
 starlette==1.10.0
 sympy==1.14.0
 threadpoolctl==3.8.0
-tokenizers==0.22.2
+tokenizers==0.23.3
 torch==2.15.0
 tqdm==4.70.1
 transformers==4.57.6
