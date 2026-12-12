@@ -136,6 +136,8 @@ jobs:
     # Run after a deploy, and on its own for the nightly reset
     if: always() && (github.event_name == 'schedule' || needs.deploy-apis.result == 'success')
     runs-on: ubuntu-latest
+    # Runs share one concurrency group, so a hung seed would hold up every later deploy
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -160,5 +162,5 @@ jobs:
         run: |
           npm ci --omit=dev
           # The APIs scale to zero; the first call can take a minute to wake them
-          for _ in 1 2 3 4 5 6; do curl -sf "$EXTERNAL_API_URL/ping" > /dev/null && break; sleep 20; done
+          for _ in 1 2 3 4 5 6; do curl -sf -m 30 "$EXTERNAL_API_URL/ping" > /dev/null && break; sleep 20; done
           node scripts/seedDemo.js
