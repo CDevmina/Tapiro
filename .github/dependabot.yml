@@ -14,6 +14,15 @@ updates:
     groups:
       npm-minor:
         update-types: [minor, patch]
+    ignore:
+      # ESLint 10 is blocked by eslint-config-airbnb-base and
+      # eslint-plugin-react-hooks, which only allow ESLint up to 9.
+      - dependency-name: eslint
+        versions: [">=10"]
+      # TypeScript 7 is blocked by typescript-eslint and flowbite-react,
+      # which don't support it yet.
+      - dependency-name: typescript
+        versions: [">=7"]
 
   - package-ecosystem: pip
     directory: /ml-service
@@ -22,11 +31,28 @@ updates:
     groups:
       pip-minor:
         update-types: [minor, patch]
+    ignore:
+      # requirements.txt pins every package, so these majors can't land as
+      # single bumps; they need the whole set re-resolved and tested together.
+      - dependency-name: huggingface-hub
+        versions: [">=1"]
+      - dependency-name: sentence-transformers
+        versions: [">=5"]
+      - dependency-name: transformers
+        versions: [">=5"]
+      # FastAPI from 0.164 needs Starlette 1.x, a major upgrade of its own.
+      - dependency-name: fastapi
+        versions: [">=0.164"]
 
   - package-ecosystem: docker
     directory: /ml-service
     schedule:
       interval: monthly
+    ignore:
+      # The pinned torch build only ships wheels for some Python versions,
+      # so the Python version moves by hand together with torch.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: github-actions
     directory: /
