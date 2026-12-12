@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
@@ -7,9 +7,9 @@ COPY ./requirements.txt /app/requirements.txt
 
 # Install the CPU-only torch build first. The default PyPI wheel pulls in
 # CUDA libraries (about 8 GB) that this service never uses.
-RUN --mount=type=cache,target=/root/.cache/pip pip install --no-cache-dir torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+RUN --mount=type=cache,target=/root/.cache/pip pip install --no-cache-dir torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 
-# Install the rest. torch==2.6.0 in requirements.txt is already satisfied.
+# Install the rest. torch==2.15.0 in requirements.txt is already satisfied.
 RUN --mount=type=cache,target=/root/.cache/pip pip install --no-cache-dir --upgrade -r /app/requirements.txt
 
 # Create non-root user

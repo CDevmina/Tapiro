@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
@@ -11,7 +13,17 @@ from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Starlette 1.x dropped on_event, so startup and shutdown live here.
+    await connect_to_mongodb()
+    await initialize_taxonomy()
+    yield
+    await close_mongodb_connection()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.PROJECT_NAME,
     description="AI Recommendation Service for Tapiro",
     version=settings.VERSION,
@@ -39,12 +51,6 @@ async def root():
         "docs": "/docs"
     }
 
-# Startup events
-@app.on_event("startup")
-async def startup_db_client():
-    await connect_to_mongodb()
-
-@app.on_event("startup")
 async def initialize_taxonomy():
     """Initialize taxonomy service and ensure DB is updated with latest version"""
     logger.info("Initializing taxonomy service...")
@@ -80,11 +86,6 @@ async def initialize_taxonomy():
     except Exception as e:
         logger.error(f"Failed to initialize taxonomy service: {str(e)}")
         # Don't raise exception to allow server to start anyway
-
-# Shutdown events
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    await close_mongodb_connection()
 
 if __name__ == "__main__":
     import uvicorn
