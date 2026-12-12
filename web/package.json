@@ -42,7 +42,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "swagger-typescript-api": "^13.1.1",
     "tailwindcss": "^4.0.17",
-    "typescript": "~5.8.2",
+    "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",
     "vite": "^6.2.3"
   }
