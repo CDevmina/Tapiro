@@ -46,6 +46,14 @@ updates:
       # FastAPI from 0.164 needs Starlette 1.x, a major upgrade of its own.
       - dependency-name: fastapi
         versions: [">=0.164"]
+      # sympy (pulled in by torch) caps mpmath below 1.4, even in its newest
+      # release, 1.14.0. Drop this once a sympy release allows mpmath 1.4.
+      - dependency-name: mpmath
+        versions: [">=1.4"]
+      # transformers 4.x caps tokenizers at 0.23.0, and 0.23.0 was never
+      # released. Goes away with the transformers 5 upgrade above.
+      - dependency-name: tokenizers
+        versions: [">=0.23"]
 
   - package-ecosystem: docker
     directory: /ml-service
