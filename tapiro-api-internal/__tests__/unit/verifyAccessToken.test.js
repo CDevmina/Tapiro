@@ -1,10 +1,8 @@
 const crypto = require('crypto');
+const http = require('http');
 const jwt = require('jsonwebtoken');
-const nock = require('nock');
 
-const ISSUER = 'https://tapiro-test.example.test/';
 const AUDIENCE = 'https://api.tapiro.test';
-process.env.AUTH0_ISSUER_BASE_URL = 'https://tapiro-test.example.test';
 process.env.AUTH0_AUDIENCE = AUDIENCE;
 
 jest.mock('../../utils/redisUtil', () => ({ getCache: jest.fn(), setCache: jest.fn() }));
@@ -13,19 +11,30 @@ const { verifyAccessToken } = require('../../utils/authUtil');
 const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'test-key', alg: 'RS256', use: 'sig' };
 
-beforeAll(() => {
-  nock.disableNetConnect();
-  nock('https://tapiro-test.example.test')
-    .persist()
-    .get('/.well-known/openid-configuration')
-    .reply(200, { issuer: ISSUER, jwks_uri: `${ISSUER}.well-known/jwks.json` })
-    .get('/.well-known/jwks.json')
-    .reply(200, { keys: [jwk] });
+// A local stand-in for the Auth0 tenant: it serves only the discovery
+// document and the signing key, which is all the verifier fetches.
+// verifyAccessToken builds its checker on first use, so setting the issuer
+// once the port is known is early enough.
+let server;
+let ISSUER;
+beforeAll(async () => {
+  server = http.createServer((req, res) => {
+    const routes = {
+      '/.well-known/openid-configuration': {
+        issuer: ISSUER,
+        jwks_uri: `${ISSUER}.well-known/jwks.json`,
+      },
+      '/.well-known/jwks.json': { keys: [jwk] },
+    };
+    const body = routes[req.url];
+    res.writeHead(body ? 200 : 404, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(body || {}));
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  ISSUER = `http://127.0.0.1:${server.address().port}/`;
+  process.env.AUTH0_ISSUER_BASE_URL = ISSUER.replace(/\/$/, '');
 });
-afterAll(() => {
-  nock.cleanAll();
-  nock.enableNetConnect();
-});
+afterAll(() => new Promise((resolve) => server.close(resolve)));
 
 const sign = (claims, opts = {}) =>
   jwt.sign({ sub: 'auth0|1', ...claims }, opts.key || privateKey, {
