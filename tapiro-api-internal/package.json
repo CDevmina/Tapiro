@@ -21,13 +21,13 @@
   "license": "Unlicense",
   "private": true,
   "dependencies": {
-    "axios": "^1.7.9",
+    "axios": "^1.23.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-oauth2-jwt-bearer": "^1.11.0",
-    "express-openapi-validator": "^5.6.2",
-    "js-yaml": "^5.5.1",
+    "express-openapi-validator": "^5.9.0",
+    "js-yaml": "^5.6.1",
     "mongodb": "^7.10.0",
     "redis": "^6.4.0",
     "swagger-ui-express": "^5.0.1"
@@ -41,7 +41,7 @@
     "jest": "^30.5.2",
     "jsonwebtoken": "^9.0.3",
     "nock": "^14.0.1",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "supertest": "^7.3.2"
   },
   "engines": {

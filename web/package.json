@@ -13,17 +13,17 @@
     "generate-api": "swagger-typescript-api generate -p ../tapiro-api-internal/api/openapi.yaml -o ./src/api/types -n apiClient.ts --axios --modular --extract-request-params --extract-request-body --responses"
   },
   "dependencies": {
-    "@auth0/auth0-react": "^2.31.0",
-    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@auth0/auth0-react": "^2.32.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/figtree": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@tanstack/react-query": "^5.108.7",
-    "axios": "^1.8.4",
+    "@tanstack/react-query": "^5.108.9",
+    "axios": "^1.23.0",
     "flowbite-react": "^0.12.17",
-    "motion": "^15.0.2",
+    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-hook-form": "^7.93.0",
+    "react-hook-form": "^7.94.0",
     "react-icons": "^5.7.0",
     "react-router": "^7.4.0",
     "recharts": "^2.15.3"
@@ -31,19 +31,19 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^9.23.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^17.15.0",
-    "prettier": "^3.10.2",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "swagger-typescript-api": "^13.1.1",
     "tailwindcss": "^4.0.17",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.75.0",
-    "vite": "^8.4.2"
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5"
   }
 }
