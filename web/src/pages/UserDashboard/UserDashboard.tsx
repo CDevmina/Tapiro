@@ -462,8 +462,14 @@ export default function UserDashboard() {
                                 cursor={{
                                   fill: "currentColor",
                                   fillOpacity: 0.06,
+                                  stroke: "none",
                                 }}
-                                formatter={(v: number) => money(v)}
+                                // Recharts 3 sorts by name unless told
+                                // otherwise; keep the stack order instead.
+                                itemSorter={(item) =>
+                                  series.indexOf(String(item.dataKey))
+                                }
+                                formatter={(v) => money(Number(v ?? 0))}
                                 contentStyle={{
                                   borderRadius: 12,
                                   border: "1px solid #d8dde9",
@@ -471,6 +477,9 @@ export default function UserDashboard() {
                                 }}
                               />
                               <Legend
+                                itemSorter={(item) =>
+                                  series.indexOf(String(item.dataKey))
+                                }
                                 iconType="circle"
                                 wrapperStyle={{ fontSize: 13, paddingTop: 8 }}
                               />
